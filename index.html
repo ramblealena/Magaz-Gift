@@ -175,16 +175,15 @@
   /* ---------- Sticky bar (mobile, long cart) ---------- */
   /* Geometry (top/left/width/height/padding/radius) is driven from JS every frame:
      the bar morphs between its docked rect and the inline summary's rect. */
-  .sticky-bar{position:absolute;left:8px;top:0;width:0;height:0;z-index:20;border-radius:26px;padding:16px 18px 12px;
-    display:flex;flex-direction:column;justify-content:flex-end;visibility:hidden;overflow:hidden}
+  .sticky-bar{position:absolute;inset:0;z-index:20;pointer-events:none;visibility:hidden}
   .sticky-bar.on{visibility:visible}
-  .bar-bg{position:absolute;inset:0;border-radius:inherit;background:rgba(29,30,32,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08)}
-  .sticky-bar .cta{position:relative}
-  .sticky-bar .bar-row{position:absolute;left:0;right:0;top:16px}
+  .bar-bg{position:absolute;background:rgba(29,30,32,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08)}
+  .sticky-bar .bar-row{position:absolute}
+  .sticky-bar .cta{position:absolute;min-height:0;pointer-events:auto}
   .is-desktop .sticky-bar{display:none}
   .bar-row{display:flex;align-items:center;gap:16px;min-height:25px}
   .bar-label{font-size:19px;font-weight:700}
-  .bar-line{flex:1;height:10px;position:relative;transform-origin:0 50%}
+  .bar-line{flex:1;height:10px;position:relative}
   .bar-line::before{content:"";position:absolute;left:0;right:2px;top:50%;height:1px;background:#8a8a8a}
   .bar-line::after{content:"";position:absolute;right:1px;top:50%;width:7px;height:7px;border-top:1px solid #8a8a8a;border-right:1px solid #8a8a8a;transform:translateY(-50%) rotate(45deg)}
   .bar-total{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -589,6 +588,7 @@ const $sumTitle = $summary.querySelector('.sum-title'), $barLine = $bar.querySel
 const resetSummary = () => {
   $summary.style.opacity = ''; $summary.style.transform = ''; $summary.style.clipPath = '';
   $sumTitle.style.visibility = $sumTotal.style.visibility = '';
+  $sumCta.style.visibility = '';
 };
 
 function stickyGeometry() {
@@ -627,38 +627,50 @@ function updateSticky() {
   renderSticky();
 }
 
+const $barCta = $bar.querySelector('.cta'), $sumCta = $summary.querySelector('.cta');
+const lerpRect = (A, B, t) => ({top: lerp(A.top, B.top, t), bottom: lerp(A.bottom, B.bottom, t), left: lerp(A.left, B.left, t), right: lerp(A.right, B.right, t)});
+const place = (el, R) => Object.assign(el.style, {top: R.top + 'px', left: R.left + 'px', width: (R.right - R.left) + 'px', height: (R.bottom - R.top) + 'px'});
+
+/* One card turns into the other:
+   – the bar's panel morphs into the summary's card block (head + details),
+   – the button slides out of the panel into its own place under the block,
+   – «Итого», the sum and the button are the same elements all the way,
+   – the summary's content (perforation, delivery, promo) fades in inside the
+     morphing panel; at the very end the panel hands over to the real cards. */
 function renderSticky() {
   if (barP < 0) return;
   const p = barP, {S, D} = stickyGeometry();
-  const q = clamp01((p - .3) / .7);                     // content cross-fade
-  $bar.style.transition = $barBg.style.transition = $barRow.style.transition = $summary.style.transition = 'none';
-
-  if (p >= 1) { $bar.classList.remove('on'); resetSummary(); return; }   // it is the summary now
+  const q = clamp01((p - .3) / .7);
+  if (p >= 1) { $bar.classList.remove('on'); resetSummary(); return; }
   $bar.classList.add('on');
-  const top = lerp(D.top, S.top, p), bottom = lerp(D.bottom, S.bottom, p);
-  const left = lerp(D.left, S.left, p), right = lerp(D.right, S.right, p);
-  Object.assign($bar.style, {
-    top: top + 'px', left: left + 'px', width: (right - left) + 'px', height: (bottom - top) + 'px',
-    padding: `0 ${lerp(12, 0, p)}px ${lerp(12, 0, p)}px`,
-    borderRadius: lerp(26, 16, p) + 'px'
-  });
-  const dy = bottom - S.bottom;
-  /* «Итого» and the sum are the same elements all the way: they just travel
-     to the summary's heading line (the summary's own copies stay hidden until
-     the hand-off at p = 1, where both sit on exactly the same pixels). */
-  $barRow.style.top = lerp(16, (S.top + dy + 12) - top, p) + 'px';
-  $barRow.style.padding = `0 ${lerp(18, 16, p)}px`;
-  $barRow.style.opacity = 1;
+
+  // docked bar
+  const P0 = D;
+  const C0 = {top: D.bottom - 12 - 48, bottom: D.bottom - 12, left: D.left + 12, right: D.right - 12};
+  const R0 = {top: D.top + 16, left: D.left + 18, right: D.right - 18};
+  // summary in place
+  const P1 = {top: S.top, bottom: S.bottom - 48 - 12, left: S.left, right: S.right};
+  const C1 = {top: S.bottom - 48, bottom: S.bottom, left: S.left, right: S.right};
+  const R1 = {top: S.top + 12, left: S.left + 16, right: S.right - 16};
+
+  const P = lerpRect(P0, P1, p), C = lerpRect(C0, C1, p);
+  place($barBg, P);
+  $barBg.style.borderRadius = lerp(26, 16, p) + 'px';
+  $barBg.style.opacity = 1 - clamp01((p - .8) / .2);          // hands over to the real cards at the end
+  $barBg.style.borderColor = `rgba(255,255,255,${.08 * (1 - p)})`;
+  place($barCta, C);
+  Object.assign($barRow.style, {top: lerp(R0.top, R1.top, p) + 'px', left: lerp(R0.left, R1.left, p) + 'px',
+    width: (lerp(R0.right, R1.right, p) - lerp(R0.left, R1.left, p)) + 'px', padding: '0', opacity: 1});
+  $barLine.style.transform = '';
+  $barLine.style.opacity = 1 - q;                              // arrow fades out / back in
+
+  // the real summary: content fades in, clipped to the morphing panel
   $sumTitle.style.visibility = $sumTotal.style.visibility = 'hidden';
-  // the arrow between them retracts into «Итого» (and grows out left→right on the way back)
-  $barLine.style.transform = `scaleX(${1 - p})`;
-  $barLine.style.opacity = clamp01((1 - p) * 1.6);
-  $barBg.style.opacity = 1 - q;
-  /* the real summary rides inside the bar's box: bottom-aligned with it and
-     clipped to it, so the bar visibly opens up into the summary */
-  $summary.style.transform = `translateY(${dy}px)`;
-  const cTop = Math.max(0, top - (S.top + dy)), cL = Math.max(0, left - S.left), cR = Math.max(0, S.right - right);
-  $summary.style.clipPath = `inset(${cTop}px ${cR}px 0 ${cL}px round ${lerp(26, 16, p)}px)`;
+  $sumCta.style.visibility = 'hidden';
+  $summary.style.transform = '';
+  const ct = Math.max(0, P.top - S.top), cb = Math.max(0, S.bottom - P.bottom);
+  const cl = Math.max(0, P.left - S.left), cr = Math.max(0, S.right - P.right);
+  $summary.style.clipPath = `inset(${ct}px ${cr}px ${cb}px ${cl}px round ${lerp(26, 16, p)}px)`;
   $summary.style.opacity = q;
 }
 $app.addEventListener('scroll', () => {
