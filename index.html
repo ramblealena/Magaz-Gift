@@ -184,7 +184,7 @@
   .is-desktop .sticky-bar{display:none}
   .bar-row{display:flex;align-items:center;gap:16px;min-height:25px}
   .bar-label{font-size:19px;font-weight:700}
-  .bar-line{flex:1;height:10px;position:relative}
+  .bar-line{flex:1;height:10px;position:relative;transform-origin:0 50%}
   .bar-line::before{content:"";position:absolute;left:0;right:2px;top:50%;height:1px;background:#8a8a8a}
   .bar-line::after{content:"";position:absolute;right:1px;top:50%;width:7px;height:7px;border-top:1px solid #8a8a8a;border-right:1px solid #8a8a8a;transform:translateY(-50%) rotate(45deg)}
   .bar-total{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -585,7 +585,11 @@ const $barBg = $('barBg'), $barRow = $('barRow');
    stays glued to the summary while the page keeps moving. */
 const MORPH_MS = 414;   // 460 ms − 10%
 let barP = -1, barTarget = 0, barTween = 0;
-const resetSummary = () => { $summary.style.opacity = ''; $summary.style.transform = ''; $summary.style.clipPath = ''; };
+const $sumTitle = $summary.querySelector('.sum-title'), $barLine = $bar.querySelector('.bar-line');
+const resetSummary = () => {
+  $summary.style.opacity = ''; $summary.style.transform = ''; $summary.style.clipPath = '';
+  $sumTitle.style.visibility = $sumTotal.style.visibility = '';
+};
 
 function stickyGeometry() {
   const vh = $app.clientHeight, vw = $app.clientWidth;
@@ -639,11 +643,17 @@ function renderSticky() {
     borderRadius: lerp(26, 16, p) + 'px'
   });
   const dy = bottom - S.bottom;
-  // «Итого» of the bar slides onto the summary's own «Итого» line
-  $barRow.style.top = lerp(lerp(16, 12, p), (S.top + dy + 12) - top, q) + 'px';
+  /* «Итого» and the sum are the same elements all the way: they just travel
+     to the summary's heading line (the summary's own copies stay hidden until
+     the hand-off at p = 1, where both sit on exactly the same pixels). */
+  $barRow.style.top = lerp(16, (S.top + dy + 12) - top, p) + 'px';
   $barRow.style.padding = `0 ${lerp(18, 16, p)}px`;
+  $barRow.style.opacity = 1;
+  $sumTitle.style.visibility = $sumTotal.style.visibility = 'hidden';
+  // the arrow between them retracts into «Итого» (and grows out left→right on the way back)
+  $barLine.style.transform = `scaleX(${1 - p})`;
+  $barLine.style.opacity = clamp01((1 - p) * 1.6);
   $barBg.style.opacity = 1 - q;
-  $barRow.style.opacity = 1 - q;
   /* the real summary rides inside the bar's box: bottom-aligned with it and
      clipped to it, so the bar visibly opens up into the summary */
   $summary.style.transform = `translateY(${dy}px)`;
