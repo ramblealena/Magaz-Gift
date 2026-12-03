@@ -29,7 +29,7 @@
   .app{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
   .app::-webkit-scrollbar{display:none}
 
-  .is-mobile .device{width:375px;height:812px;border-radius:34px;
+  .is-mobile .device{width:375px;height:812px;border-radius:34px;transform:scale(var(--phone-scale,1));transition:transform .35s var(--ease);
     box-shadow:0 0 0 10px #1b1b1b,0 0 0 11px #2c2c2c,0 40px 80px rgba(0,0,0,.6)}
   .is-desktop .device{width:100%;height:100%}
   .is-desktop .app{scrollbar-width:auto}
@@ -123,8 +123,8 @@
   .sum-title,.sum-total{font-size:19px;line-height:25px;font-weight:700}
   .sum-title{flex:1}
   .sum-total{font-variant-numeric:tabular-nums;white-space:nowrap}
-  .sum-div{align-self:center;width:calc(100% - 26px);height:5px;background:var(--card);
-    background-image:radial-gradient(circle,var(--bg) 2.1px,transparent 2.6px);background-size:12.7px 5px;background-position:4px 50%;background-repeat:repeat-x}
+  .sum-div{margin:0 auto;width:calc(100% - 32px);height:5px;background:var(--card);
+    background-image:radial-gradient(circle,var(--bg) 2.1px,transparent 2.6px);background-size:12.7px 5px;background-position:50% 50%;background-repeat:space no-repeat}
   .sum-details{padding:16px;display:flex;flex-direction:column;gap:12px}
   .sum-delivery{font-size:15px;line-height:22px;color:var(--muted)}
   .cta{width:100%;min-height:48px;border-radius:16px;background:var(--accent);color:#fff;font-size:17px;line-height:22px;font-weight:600;transition:filter .15s,transform .1s}
@@ -188,7 +188,7 @@
 
   /* ---------- Keyboard (mobile prototype) ---------- */
   .main{transition:padding-bottom .32s var(--ease)}
-  .kb-open .main{padding-bottom:calc(var(--kb-h) + 120px);transition:none}
+  .kb-open .main{padding-bottom:calc(var(--kb-h) + 24px);transition:none}
   .keyboard{position:absolute;left:0;right:0;bottom:0;height:var(--kb-h);z-index:30;background:#1f2023;
     padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;
     transform:translateY(100%);transition:transform .32s var(--ease);user-select:none;-webkit-user-select:none}
@@ -207,8 +207,10 @@
   .kb-nav i{width:108px;height:4px;border-radius:2px;background:#9aa0a6}
 
   /* ---------- Prototype chrome ---------- */
-  .switch{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:50;display:flex;padding:3px;border-radius:12px;background:#1d1e20;border:1px solid #2b2d30}
-  .is-mobile .switch{left:16px;top:16px;transform:none}
+  .controls{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:8px}
+  .is-mobile .controls{left:16px;top:16px;transform:none;flex-direction:column;align-items:flex-start}
+  .switch{display:flex;padding:3px;border-radius:12px;background:#1d1e20;border:1px solid #2b2d30}
+  .is-desktop #zoom{display:none}
   .switch button{padding:7px 14px;border-radius:9px;font-size:13px;color:var(--muted);transition:background .2s,color .2s}
   .switch button.on{background:#3d3f43;color:#fff}
   .hint{position:fixed;left:24px;bottom:24px;z-index:50;max-width:280px;font-size:13px;line-height:1.5;color:#777}
@@ -216,14 +218,20 @@
   .hint code{color:#bbb;font-family:inherit;font-weight:600}
   .reset{margin-top:8px;color:#bbb;text-decoration:underline;text-underline-offset:3px}
   .is-desktop .hint{left:auto;right:24px;text-align:left}
-  @media (max-width:900px){.hint,.switch{display:none}}
+  @media (max-width:900px){.hint,.controls{display:none}}
 </style>
 </head>
 <body class="is-mobile">
 
-<div class="switch" id="switch">
-  <button type="button" data-mode="mobile">Мобилка</button>
-  <button type="button" data-mode="desktop">Десктоп</button>
+<div class="controls">
+  <div class="switch" id="switch">
+    <button type="button" data-mode="mobile">Мобилка</button>
+    <button type="button" data-mode="desktop">Десктоп</button>
+  </div>
+  <div class="switch" id="zoom">
+    <button type="button" data-zoom="fit">По высоте экрана</button>
+    <button type="button" data-zoom="full">100%</button>
+  </div>
 </div>
 
 <div class="stage">
@@ -418,10 +426,31 @@ function setMode(mode) {
   document.body.classList.toggle('is-desktop', mode === 'desktop');
   document.querySelectorAll('#switch button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
   refitGift();
+  applyZoom();
   if (typeof closeKeyboard === 'function' && kbOpen) closeKeyboard();
   requestAnimationFrame(updateSticky);
 }
 document.querySelectorAll('#switch button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+/* ================= Phone zoom (mobile mode on a computer) ================= */
+let zoomMode = 'fit';
+function applyZoom() {
+  const fit = Math.min(1, (window.innerHeight - 40) / 812, (window.innerWidth - 40) / 375);
+  const k = (zoomMode === 'fit' && window.innerWidth > 500) ? fit : 1;
+  document.documentElement.style.setProperty('--phone-scale', k);
+  document.querySelectorAll('#zoom button').forEach(b => b.classList.toggle('on', b.dataset.zoom === zoomMode));
+  // at 100% a phone taller than the window can be scrolled into view
+  document.body.style.overflow = (zoomMode === 'full' && document.body.classList.contains('is-mobile')) ? 'auto' : '';
+  document.querySelector('.stage').style.position = (zoomMode === 'full' && document.body.classList.contains('is-mobile') && window.innerHeight < 852) ? 'static' : '';
+  document.querySelector('.stage').style.padding = (zoomMode === 'full' && document.body.classList.contains('is-mobile') && window.innerHeight < 852) ? '20px 0' : '';
+}
+document.querySelectorAll('#zoom button').forEach(b => b.addEventListener('click', () => { zoomMode = b.dataset.zoom; applyZoom(); }));
+window.addEventListener('resize', applyZoom);
+/* layout px per CSS px of the app (≠1 when the phone is scaled) */
+function scaleOf() {
+  const h = $app.getBoundingClientRect().height;
+  return h && $app.clientHeight ? h / $app.clientHeight : 1;
+}
 
 /* ================= Cart ================= */
 function render() {
@@ -559,7 +588,7 @@ new ResizeObserver(() => {
   if (kbOpen) { if (!kbScrollAnim) $app.scrollTop = centerTarget(); return; }
   if (document.body.classList.contains('is-mobile') && (atBottom || promo.state !== 'idle')) {
     const view = $app.getBoundingClientRect(), r = $summary.getBoundingClientRect();
-    const over = r.bottom - (view.bottom - 16);
+    const over = (r.bottom - (view.bottom - 16 * scaleOf())) / scaleOf();
     if (over > 0 && r.top < view.bottom) $app.scrollTop += over;
   }
   updateSticky();
@@ -644,8 +673,7 @@ function submitPromo() {
     if (code in PROMO_CODES) {
       promo.code = code; promo.discount = PROMO_CODES[code];
       setPromo('applied');
-      setTotal(total());
-      closeKeyboard();
+      setTotal(total());              // keyboard stays — only the success state is shown
     } else {
       setPromo('error');
       $input.focus({preventScroll: true});
@@ -656,6 +684,7 @@ function submitPromo() {
 function removePromo() {
   promo.code = ''; promo.discount = 0;
   $input.value = '';
+  closeKeyboard();
   setPromo('idle');
   setTotal(total());
 }
@@ -670,10 +699,14 @@ const realTouch = matchMedia('(pointer: coarse)').matches && window.innerWidth <
 let kbOpen = false, kbScrollAnim = 0, shift = true;
 const isMobile = () => document.body.classList.contains('is-mobile');
 
+/* scroll position where the summary's bottom edge sits 24 px above the keyboard */
 function centerTarget() {
-  const view = $app.getBoundingClientRect(), f = $input.closest('.field').getBoundingClientRect();
-  const visible = $app.clientHeight - (realTouch ? 0 : $kb.offsetHeight);
-  const t = $app.scrollTop + (f.top + f.height / 2 - view.top) - visible / 2;
+  const k = scaleOf();
+  const view = $app.getBoundingClientRect(), r = $summary.getBoundingClientRect();
+  const kbTop = realTouch && window.visualViewport
+    ? Math.min($app.clientHeight, visualViewport.height - view.top)   // native keyboard: visible area
+    : $app.clientHeight - $kb.offsetHeight;
+  const t = $app.scrollTop + (r.bottom - view.top) / k - (kbTop - 24);
   return Math.max(0, Math.min(t, $app.scrollHeight - $app.clientHeight));
 }
 function scrollToCenter(dur = 320) {
