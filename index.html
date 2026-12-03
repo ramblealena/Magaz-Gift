@@ -540,7 +540,6 @@ let atBottom = false;
 function updateSticky() {
   if (!document.body.classList.contains('is-mobile')) { $bar.classList.remove('on'); return; }
   if (kbOpen) { $bar.classList.remove('on'); return; }
-  if (promo.state !== 'idle' && !$bar.classList.contains('on')) return;   // user is working with the promo field
   const view = $app.getBoundingClientRect();
   const r = $summary.getBoundingClientRect();
   const on = $bar.classList.contains('on');
@@ -575,9 +574,9 @@ function morph(mutate, enterEl) {
   mutate();
   const h1 = $promo.getBoundingClientRect().height;
   if (Math.abs(h1 - h0) > .5) {
-    $promo.style.overflow = 'hidden';
+    /* no overflow clipping: the incoming content is faded in, so it never shows cut off */
     morphAnim = $promo.animate([{height: h0 + 'px'}, {height: h1 + 'px'}], {duration: MORPH, easing: EASE});
-    morphAnim.onfinish = morphAnim.oncancel = () => { $promo.style.overflow = ''; morphAnim = null; };
+    morphAnim.onfinish = morphAnim.oncancel = () => { morphAnim = null; };
   }
   if (enterEl) enterEl.animate([
     {opacity: 0, transform: 'scale(.92)'},
@@ -705,6 +704,10 @@ function closeKeyboard() {
 }
 
 $input.addEventListener('focus', openKeyboard);
+/* focus left the field (native keyboard dismissed, tab away…) → keyboard state closes too */
+$input.addEventListener('blur', () => setTimeout(() => {
+  if (document.activeElement !== $input && promo.state !== 'checking') closeKeyboard();
+}, 0));
 /* tap outside the promo block (and outside the keyboard) hides the keyboard */
 $app.addEventListener('pointerdown', e => {
   if (kbOpen && !e.target.closest('.promo')) closeKeyboard();
