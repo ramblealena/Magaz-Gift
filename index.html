@@ -3,125 +3,202 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Magaz Gift — корзина с подарком</title>
+<title>Magaz Gift — корзина с подарком и промокодом</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Onest:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#141414; --card:#1d1d1d; --gift-card:#272727; --chip:#363636;
-    --muted:#888; --icon:#9da2a6; --blue:#3372f3; --accent:#ea7c41;
-    --sum-bg:rgba(29,30,32,.92); --sum-border:#2a2d33;
-    --anim:600ms; --ease:cubic-bezier(.22,.8,.24,1);
+    --bg:#111213; --card:#1d1e20; --gift-card:#27282a; --chip:#3d3f43;
+    --text:#eeefef; --muted:#8a8f94; --icon:#9da2a6; --blue:#1772f3; --accent:#fa742d;
+    --field:#3d3f43; --comp2:rgba(255,255,255,.12);
+    --brand-line:#1781f3; --error-line:#f66a78; --error-text:#f99aa3;
+    --ok-bg:rgba(70,190,95,.12); --ok-text:#81d392;
+    --ease:cubic-bezier(.22,.8,.24,1);
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
-  body{
-    font-family:"Onest",system-ui,-apple-system,sans-serif;
-    background:#0b0b0b; color:#fff;
-    display:flex; align-items:center; justify-content:center;
-    -webkit-font-smoothing:antialiased;
-  }
+  body{font-family:"Inter",system-ui,-apple-system,sans-serif;background:#0a0a0b;color:var(--text);-webkit-font-smoothing:antialiased;overflow:hidden}
   button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  input{font:inherit;color:inherit;border:0;background:none;outline:none}
 
-  .phone{
-    position:relative; width:375px; height:812px; background:var(--bg);
-    border-radius:34px; overflow:hidden;
-    box-shadow:0 0 0 10px #1b1b1b, 0 0 0 11px #2c2c2c, 0 40px 80px rgba(0,0,0,.6);
-  }
-  @media (max-width:500px), (max-height:830px) and (max-width:900px){
-    body{display:block;background:var(--bg)}
-    .phone{width:100%;height:100dvh;border-radius:0;box-shadow:none}
-  }
-  .scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
-  .scroll::-webkit-scrollbar{display:none}
+  /* ---------- Shell: phone (mobile) or full page (desktop) ---------- */
+  .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  .device{position:relative;background:var(--bg);overflow:hidden}
+  .app{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+  .app::-webkit-scrollbar{display:none}
 
-  /* Header */
+  .is-mobile .device{width:375px;height:812px;border-radius:34px;
+    box-shadow:0 0 0 10px #1b1b1b,0 0 0 11px #2c2c2c,0 40px 80px rgba(0,0,0,.6)}
+  .is-desktop .device{width:100%;height:100%}
+  .is-desktop .app{scrollbar-width:auto}
+  @media (max-width:500px){
+    .is-mobile .stage{display:block}
+    .is-mobile .device{width:100%;height:100dvh;border-radius:0;box-shadow:none}
+  }
+
+  /* ---------- Header ---------- */
   .topbar{height:44px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;margin-top:env(safe-area-inset-top)}
   .logo{display:flex;align-items:center;gap:8px}
-  .logo-text{font-size:13px;line-height:13px;font-weight:600;letter-spacing:-.01em}
+  .logo-text{font-family:"Onest",sans-serif;font-size:13px;line-height:13px;font-weight:600}
   .top-actions{display:flex;align-items:center;gap:12px}
   .bag{position:relative;width:24px;height:24px}
-  .badge{position:absolute;top:-5px;right:-10px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:var(--accent);
-    color:#fff;font-size:10px;font-weight:700;line-height:15px;text-align:center;border:1.5px solid var(--bg);box-sizing:content-box}
+  .badge{position:absolute;top:-5px;right:-9px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;line-height:15px;text-align:center;border:1.5px solid var(--bg);box-sizing:content-box}
   .avatar{width:24px;height:24px;border-radius:50%;display:block}
-
-  .header{padding:20px 20px 0}
-  h1{font-size:32px;line-height:37px;font-weight:800;letter-spacing:-.02em}
+  .header{padding:20px 16px 0}
+  h1{font-family:"Onest",sans-serif;font-size:32px;line-height:37px;font-weight:800;letter-spacing:-.02em}
   .subtitle{margin-top:12px;font-size:16px;line-height:19px;color:var(--muted)}
 
-  /* Items */
-  .items{position:relative;padding:32px 16px 168px;display:flex;flex-direction:column}
+  .is-desktop .topbar{height:60px;padding:0 40px;max-width:1280px;margin:0 auto}
+  .is-desktop .logo svg{width:32px;height:32px}
+  .is-desktop .logo-text{font-size:14px;line-height:14px}
+  .is-desktop .avatar,.is-desktop .bag{width:28px;height:28px}
+  .is-desktop .header{padding:24px 40px 0;max-width:1280px;margin:0 auto}
+  .is-desktop h1{font-size:44px;line-height:50px}
+  .is-desktop .subtitle{font-size:17px;line-height:22px;margin-top:12px}
+
+  /* ---------- Layout ---------- */
+  .main{padding:32px 16px calc(24px + env(safe-area-inset-bottom))}
+  .is-desktop .main{display:grid;grid-template-columns:minmax(0,754px) 416px;gap:24px;align-items:start;justify-content:center;max-width:1280px;margin:0 auto;padding:32px 40px 80px}
+  .items{position:relative;display:flex;flex-direction:column}
+
+  /* ---------- Item card ---------- */
   .card{position:relative;z-index:2;background:var(--card);border-radius:16px;padding:16px;display:flex;gap:16px;margin-bottom:8px}
   .thumb{flex:none;width:68px;height:68px;border-radius:8px;object-fit:cover;object-position:50% 30%;background:#000}
   .info{flex:1;min-width:0}
-  .title{font-size:17px;line-height:22px;font-weight:500;letter-spacing:-.01em}
+  .title{font-size:17px;line-height:22px;font-weight:600}
   .attrs{display:flex;gap:8px;margin-top:12px}
   .size{width:26px;height:26px;border-radius:6px;background:#fff;color:#000;font-size:12px;font-weight:700;display:grid;place-items:center}
   .color{width:26px;height:26px;border-radius:50%;background:var(--blue)}
   .row{display:flex;align-items:center;justify-content:space-between;margin-top:20px}
   .stepper{display:flex;align-items:center}
-  .step-btn{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;transition:background .15s, transform .1s}
+  .step-btn{position:relative;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;transition:background .18s,transform .1s}
   .step-btn:active{transform:scale(.9)}
-  .step-btn.minus,.step-btn.plus{background:var(--chip)}
-  .step-btn.minus:hover,.step-btn.plus:hover{background:#424242}
-  .step-btn svg{display:block}
-  .step-btn .ic{position:absolute;transition:opacity .18s, transform .18s}
-  .dec{position:relative}
-  .dec .ic-trash{opacity:1}
+  .step-btn.plus,.step-btn.dec.minus{background:var(--chip)}
+  .step-btn .ic{position:absolute;transition:opacity .18s,transform .18s}
   .dec .ic-minus{opacity:0;transform:scale(.6)}
   .dec.minus .ic-trash{opacity:0;transform:scale(.6)}
   .dec.minus .ic-minus{opacity:1;transform:none}
   .qty{width:36px;text-align:center;font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
-  .price{font-size:17px;line-height:22px;font-weight:700;font-variant-numeric:tabular-nums}
+  .price{font-size:17px;line-height:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
   .bump{animation:bump .25s var(--ease)}
   @keyframes bump{40%{transform:scale(1.08)}}
-
-  /* Gift */
-  .gift-slot{position:relative;z-index:1;height:0;overflow:visible}
-  .gift{
-    position:absolute;left:0;right:0;top:0;height:100px;
-    background:var(--gift-card);border-radius:16px;padding:16px;display:flex;gap:16px;align-items:flex-start;
-    opacity:0;transform-origin:50% 0;pointer-events:none
-  }
-  .gift-ico{flex:none;width:68px;height:68px}
-  .gift-title{font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.01em}
-  .gift-sub{margin-top:6px;font-size:13px;line-height:17px;color:var(--muted)}
-
   .removing{overflow:hidden}
 
-  /* Summary */
-  .summary{
-    position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:10;
-    background:var(--sum-bg);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
-    border:1px solid var(--sum-border);border-radius:26px;padding:16px 10px 10px;
-  }
-  .sum-row{display:flex;align-items:center;gap:16px;padding:0 6px}
-  .sum-label{font-size:18px;font-weight:600}
-  .sum-line{flex:1;height:10px;position:relative}
-  .sum-line::before{content:"";position:absolute;left:0;right:2px;top:50%;height:1px;background:#8a8a8a}
-  .sum-line::after{content:"";position:absolute;right:1px;top:50%;width:7px;height:7px;border-top:1px solid #8a8a8a;border-right:1px solid #8a8a8a;transform:translateY(-50%) rotate(45deg)}
-  .sum-total{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-  .sum-sub{padding:0 6px;margin-top:8px;font-size:13px;color:#7d7d7d}
-  .cta{margin-top:14px;width:100%;height:52px;border-radius:16px;background:var(--accent);font-size:17px;font-weight:500;transition:filter .15s, transform .1s}
+  .is-desktop .card{padding:10px;gap:24px;min-height:136px}
+  .is-desktop .thumb{width:116px;height:116px;border-radius:12px}
+  .is-desktop .info{padding:12px 150px 12px 0}
+  .is-desktop .row{position:absolute;top:22px;right:22px;bottom:22px;margin:0;flex-direction:column;align-items:flex-end;justify-content:space-between}
+  .is-desktop .step-btn{width:24px;height:24px}
+  .is-desktop .qty{width:32px;font-size:15px}
+  .is-desktop .price{font-size:19px;line-height:25px}
+
+  /* ---------- Gift ---------- */
+  .gift-slot{position:relative;z-index:1;height:0;overflow:visible}
+  .gift{position:absolute;left:0;right:0;top:0;height:100px;background:var(--gift-card);border-radius:16px;padding:16px;display:flex;gap:16px;align-items:flex-start;opacity:0;transform-origin:50% 0;pointer-events:none}
+  .gift-ico{flex:none;width:68px;height:68px}
+  .gift-title{font-size:17px;line-height:22px;font-weight:600}
+  .gift-sub{margin-top:6px;font-size:13px;line-height:17px;color:var(--muted)}
+
+  /* ---------- Summary (inline "ticket") ---------- */
+  .summary{margin-top:24px;display:flex;flex-direction:column;gap:12px;transform-origin:50% 100%}
+  .sum-card{background:var(--card);border-radius:16px}
+  .sum-head{padding:4px 0}
+  .sum-head-in{display:flex;gap:12px;align-items:flex-start;padding:8px 16px}
+  .sum-title,.sum-total{font-size:19px;line-height:25px;font-weight:700}
+  .sum-title{flex:1}
+  .sum-total{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .sum-div{align-self:center;width:calc(100% - 26px);height:5px;background:var(--card);
+    background-image:radial-gradient(circle,var(--bg) 2.1px,transparent 2.6px);background-size:12.7px 5px;background-position:4px 50%;background-repeat:repeat-x}
+  .sum-details{padding:16px;display:flex;flex-direction:column;gap:12px}
+  .sum-delivery{font-size:15px;line-height:22px;color:var(--muted)}
+  .cta{width:100%;min-height:48px;border-radius:16px;background:var(--accent);color:#fff;font-size:17px;line-height:22px;font-weight:600;transition:filter .15s,transform .1s}
   .cta:hover{filter:brightness(1.06)}
   .cta:active{transform:scale(.98)}
 
-  .hint{position:fixed;left:24px;bottom:24px;max-width:260px;font-size:13px;line-height:1.45;color:#777}
+  .is-desktop .summary{margin-top:0;position:sticky;top:24px;gap:16px}
+  .is-desktop .sum-head{padding:12px 0}
+  .is-desktop .sum-head-in{padding:8px 24px}
+  .is-desktop .sum-title,.is-desktop .sum-total{font-size:23px;line-height:30px}
+  .is-desktop .sum-div{width:calc(100% - 32px);height:6px;background-size:13px 6px}
+  .is-desktop .sum-details{padding:24px;gap:20px}
+  .is-desktop .sum-delivery,.is-desktop .promo-link{font-size:17px}
+
+  /* ---------- Promo ---------- */
+  .promo{position:relative}
+  .promo-link{display:inline-flex;align-items:center;gap:8px;height:22px;font-size:15px;line-height:22px;color:var(--muted);transition:color .15s}
+  .promo-link:hover{color:var(--text)}
+  .promo-link svg{transition:transform .2s var(--ease)}
+  .promo-link:hover svg{transform:translateX(3px)}
+  .promo-form{display:none;transform-origin:0 50%}
+  .promo.open .promo-form{display:block}
+  .promo.open .promo-link{display:none}
+  .promo-row{display:flex;gap:6px;align-items:flex-start}
+  .field-wrap{flex:1;min-width:0;transition:opacity .2s}
+  .field{display:flex;align-items:center;min-height:48px;padding:0 16px;border-radius:12px;background:var(--field);border:1px solid transparent;
+    transition:background .2s,border-color .2s}
+  .field input{width:100%;height:46px;font-size:17px;line-height:22px;color:var(--text);caret-color:var(--brand-line);text-overflow:ellipsis;transition:color .2s}
+  .field input::placeholder{color:var(--muted)}
+  .field:focus-within{border-color:var(--brand-line)}
+  .is-checking .field-wrap{opacity:.5}
+  .is-checking .field{background:var(--comp2);border-color:transparent}
+  .is-checking .field input{color:var(--muted)}
+  .is-error .field,.is-error .field:focus-within{border-color:var(--error-line)}
+  .is-applied .field{background:var(--ok-bg);border-color:transparent}
+  .is-applied .field input{color:var(--ok-text)}
+  .caption{display:none;padding:4px 8px 0;font-size:11px;line-height:14px;color:var(--error-text)}
+  .is-error .caption{display:block}
+  .pbtn{position:relative;flex:none;width:48px;height:48px;border-radius:16px;background:var(--comp2);display:grid;place-items:center;transition:background .15s,transform .1s}
+  .pbtn:hover{background:rgba(255,255,255,.18)}
+  .pbtn:active{transform:scale(.94)}
+  .pbtn:disabled{cursor:default;transform:none}
+  .pbtn .pi{position:absolute;opacity:0;transform:scale(.5) rotate(-45deg);transition:opacity .2s,transform .25s var(--ease)}
+  .pbtn[data-icon="cross"] .pi-cross,.pbtn[data-icon="arrow"] .pi-arrow,.pbtn[data-icon="spin"] .pi-spin{opacity:1;transform:none}
+  .spinner{width:22px;height:22px;border-radius:50%;border:2.5px solid rgba(255,255,255,.22);border-top-color:#fff;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ---------- Sticky bar (mobile, long cart) ---------- */
+  .sticky-bar{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;
+    background:rgba(29,30,32,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:16px 12px 12px;
+    transform-origin:50% 100%;opacity:0;transform:translateY(18px) scale(.9);pointer-events:none;
+    transition:opacity .22s ease,transform .32s var(--ease)}
+  .sticky-bar.on{opacity:1;transform:none;pointer-events:auto}
+  .is-desktop .sticky-bar{display:none}
+  .bar-row{display:flex;align-items:center;gap:16px;padding:0 6px 14px}
+  .bar-label{font-size:19px;font-weight:600}
+  .bar-line{flex:1;height:10px;position:relative}
+  .bar-line::before{content:"";position:absolute;left:0;right:2px;top:50%;height:1px;background:#8a8a8a}
+  .bar-line::after{content:"";position:absolute;right:1px;top:50%;width:7px;height:7px;border-top:1px solid #8a8a8a;border-right:1px solid #8a8a8a;transform:translateY(-50%) rotate(45deg)}
+  .bar-total{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
+
+  /* ---------- Prototype chrome ---------- */
+  .switch{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:50;display:flex;padding:3px;border-radius:12px;background:#1d1e20;border:1px solid #2b2d30}
+  .is-mobile .switch{left:16px;top:16px;transform:none}
+  .switch button{padding:7px 14px;border-radius:9px;font-size:13px;color:var(--muted);transition:background .2s,color .2s}
+  .switch button.on{background:#3d3f43;color:#fff}
+  .hint{position:fixed;left:24px;bottom:24px;z-index:50;max-width:280px;font-size:13px;line-height:1.5;color:#777}
   .hint b{color:#bbb;font-weight:600}
+  .hint code{color:#bbb;font-family:inherit;font-weight:600}
   .reset{margin-top:8px;color:#bbb;text-decoration:underline;text-underline-offset:3px}
-  @media (max-width:900px){.hint{display:none}}
+  .is-desktop .hint{left:auto;right:24px;text-align:left}
+  @media (max-width:900px){.hint,.switch{display:none}}
 </style>
 </head>
-<body>
+<body class="is-mobile">
 
-<div class="phone">
-  <div class="scroll" id="scroll">
+<div class="switch" id="switch">
+  <button type="button" data-mode="mobile">Мобилка</button>
+  <button type="button" data-mode="desktop">Десктоп</button>
+</div>
+
+<div class="stage">
+ <div class="device">
+  <div class="app" id="app">
     <div class="topbar">
       <div class="logo">
         <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
           <rect x="1" y="3" width="26" height="22" rx="7" fill="#fff"/>
-          <ellipse cx="14" cy="14" rx="6.2" ry="7.6" fill="#141414"/>
+          <ellipse cx="14" cy="14" rx="6.2" ry="7.6" fill="#111213"/>
           <ellipse cx="14" cy="14" rx="4.2" ry="5.6" fill="none" stroke="#fff" stroke-width="1.4"/>
           <path d="M11.6 15.6c.3 1.3 1.2 2.1 2.4 2.3" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>
         </svg>
@@ -129,7 +206,7 @@
       </div>
       <div class="top-actions">
         <div class="bag">
-          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+          <svg width="100%" height="100%" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M8.5 6V4.5A2.5 2.5 0 0 1 11 2h2a2.5 2.5 0 0 1 2.5 2.5V6" stroke="#fff" stroke-width="2" fill="none"/>
             <rect x="4" y="6" width="16" height="14" rx="3.5" fill="#fff"/>
             <rect x="6.5" y="20" width="2.5" height="2.5" rx="1" fill="#fff"/><rect x="15" y="20" width="2.5" height="2.5" rx="1" fill="#fff"/>
@@ -145,44 +222,84 @@
       <p class="subtitle" id="subtitle">3 вещи. Летите налегке</p>
     </div>
 
-    <div class="items" id="items">
-      <div class="gift-slot" id="giftSlot">
-        <div class="gift" id="gift" aria-live="polite">
-          <svg class="gift-ico" viewBox="0 0 68 68" aria-hidden="true">
-            <g transform="rotate(-7 34 38)" stroke="#fff" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke">
-              <ellipse cx="26" cy="17" rx="7.5" ry="6.5" fill="#3372f3"/>
-              <ellipse cx="42" cy="17" rx="7.5" ry="6.5" fill="#3372f3"/>
-              <rect x="12.5" y="33" width="43" height="28" rx="6.5" fill="#3372f3"/>
-              <rect x="9" y="21.5" width="50" height="14" rx="4.5" fill="#3372f3"/>
-            </g>
-            <g transform="rotate(-7 34 38)" fill="#fff">
-              <rect x="31.5" y="21" width="5" height="40" rx="1"/>
-              <ellipse cx="26.5" cy="18.2" rx="2.6" ry="2"/>
-              <ellipse cx="41.5" cy="18.2" rx="2.6" ry="2"/>
-            </g>
-          </svg>
-          <div>
-            <div class="gift-title">Вам подарочек от Авиасейлс</div>
-            <div class="gift-sub">за покупку от 20&nbsp;000&nbsp;₽!</div>
+    <div class="main">
+      <div class="items" id="items">
+        <div class="gift-slot" id="giftSlot">
+          <div class="gift" id="gift" aria-live="polite">
+            <svg class="gift-ico" viewBox="0 0 68 68" aria-hidden="true">
+              <g transform="rotate(-7 34 38)" stroke="#fff" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke">
+                <ellipse cx="26" cy="17" rx="7.5" ry="6.5" fill="#3372f3"/>
+                <ellipse cx="42" cy="17" rx="7.5" ry="6.5" fill="#3372f3"/>
+                <rect x="12.5" y="33" width="43" height="28" rx="6.5" fill="#3372f3"/>
+                <rect x="9" y="21.5" width="50" height="14" rx="4.5" fill="#3372f3"/>
+              </g>
+              <g transform="rotate(-7 34 38)" fill="#fff">
+                <rect x="31.5" y="21" width="5" height="40" rx="1"/>
+                <ellipse cx="26.5" cy="18.2" rx="2.6" ry="2"/>
+                <ellipse cx="41.5" cy="18.2" rx="2.6" ry="2"/>
+              </g>
+            </svg>
+            <div>
+              <div class="gift-title">Вам подарочек от Авиасейлс</div>
+              <div class="gift-sub">за покупку от 20&nbsp;000&nbsp;₽!</div>
+            </div>
           </div>
         </div>
       </div>
+
+      <section class="summary" id="summary" aria-label="Итого">
+        <div>
+          <div class="sum-card sum-head">
+            <div class="sum-head-in">
+              <span class="sum-title">Итого</span>
+              <span class="sum-total" id="sumTotal">15 000 ₽</span>
+            </div>
+          </div>
+          <div class="sum-div" aria-hidden="true"></div>
+          <div class="sum-card sum-details">
+            <div class="sum-delivery">Доставку рассчитаем дальше</div>
+            <div class="promo" id="promo">
+              <button class="promo-link" id="promoLink" type="button">
+                Промокод
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 8h10.5M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <div class="promo-form" id="promoForm">
+                <div class="promo-row">
+                  <div class="field-wrap">
+                    <label class="field">
+                      <input id="promoInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Промокод" enterkeyhint="done">
+                    </label>
+                    <div class="caption" id="promoCaption">Такого промокода нет. Проверьте, нет ли опечатки</div>
+                  </div>
+                  <button class="pbtn" id="promoBtn" type="button" data-icon="cross" aria-label="Закрыть">
+                    <svg class="pi pi-cross" width="24" height="24" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+                    <svg class="pi pi-arrow" width="24" height="24" viewBox="0 0 24 24"><path d="M4.5 12h14M13 6l6 6-6 6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <span class="pi pi-spin"><span class="spinner" style="display:block"></span></span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="cta" type="button">Оформить багаж</button>
+      </section>
     </div>
   </div>
 
-  <div class="summary">
-    <div class="sum-row">
-      <span class="sum-label">Итого</span>
-      <span class="sum-line"></span>
-      <span class="sum-total" id="total">15 000 ₽</span>
+  <div class="sticky-bar" id="stickyBar" aria-hidden="true">
+    <div class="bar-row">
+      <span class="bar-label">Итого</span>
+      <span class="bar-line"></span>
+      <span class="bar-total" id="barTotal">15 000 ₽</span>
     </div>
-    <div class="sum-sub">Доставку рассчитаем дальше</div>
-    <button class="cta" type="button">Перейти к доставке</button>
+    <button class="cta" type="button" tabindex="-1">Оформить багаж</button>
   </div>
+ </div>
 </div>
 
 <div class="hint">
-  <b>Прототип.</b> Нажми «+» на любой карточке: при сумме от 20&nbsp;000&nbsp;₽ в корзине появится подарок.<br>
+  <b>Прототип.</b> «+» на карточке: от 20&nbsp;000&nbsp;₽ появляется подарок. Добавь пару товаров, и саммари станет стики.<br>
+  Промокод: <code>AVIASALES</code> даёт −10%, любой другой код вернёт ошибку.<br>
   <button class="reset" id="reset" type="button">Сбросить корзину</button>
 </div>
 
@@ -194,12 +311,12 @@
       <div class="attrs"><span class="size">XS</span><span class="color"></span></div>
       <div class="row">
         <div class="stepper">
-          <button class="step-btn dec" type="button" aria-label="Уменьшить">
+          <button class="step-btn dec" type="button" aria-label="Удалить">
             <svg class="ic ic-trash" width="24" height="24" viewBox="0 0 24 24">
               <rect x="9" y="3" width="6" height="2" rx="1" fill="#9da2a6"/>
               <rect x="4" y="5" width="16" height="2.5" rx="1.25" fill="#9da2a6"/>
               <path d="M5.8 9h12.4l-1 10.2A2 2 0 0 1 15.2 21H8.8a2 2 0 0 1-2-1.8L5.8 9Z" fill="#9da2a6"/>
-              <path d="M10 12.5l4 4m0-4l-4 4" stroke="#1d1d1d" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M10 12.5l4 4m0-4l-4 4" stroke="#1d1e20" stroke-width="1.6" stroke-linecap="round"/>
             </svg>
             <svg class="ic ic-minus" width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
           </button>
@@ -216,9 +333,13 @@
 
 <script>
 const THRESHOLD = 20000;
-const DURATION = 600;
+const DURATION = 600, HIDE_DURATION = 300;
 const EASE = 'cubic-bezier(.22,.8,.24,1)';
+const HIDE_EASE = 'cubic-bezier(.4,0,.6,1)';
+const MORPH = 320;                      // summary height changes
 const GIFT_H = 100, GAP = 8;
+const PROMO_CODES = {AVIASALES: 0.10, PIPISKA: 0.10};
+const CHECK_DELAY = 1200;
 
 const INITIAL = [
   {id:1, title:'Унисекс сорочка горловая хлопок бумага короткое лево длинное право не брак', price:5000, qty:1},
@@ -227,24 +348,36 @@ const INITIAL = [
 ];
 let items = [];
 let giftShown = false;
+let promo = {state:'idle', code:'', discount:0};
+let shownTotal = 0;
 
-const $items = document.getElementById('items');
-const $slot = document.getElementById('giftSlot');
-const $gift = document.getElementById('gift');
-const $total = document.getElementById('total');
-const $badge = document.getElementById('badge');
-const $subtitle = document.getElementById('subtitle');
-const tpl = document.getElementById('cardTpl');
+const $ = id => document.getElementById(id);
+const $app = $('app'), $items = $('items'), $slot = $('giftSlot'), $gift = $('gift');
+const $summary = $('summary'), $sumTotal = $('sumTotal'), $barTotal = $('barTotal'), $bar = $('stickyBar');
+const $badge = $('badge'), $subtitle = $('subtitle');
+const $promo = $('promo'), $promoLink = $('promoLink'), $promoForm = $('promoForm');
+const $input = $('promoInput'), $pbtn = $('promoBtn'), $caption = $('promoCaption');
+const tpl = $('cardTpl');
 
 const fmt = n => n.toLocaleString('ru-RU').replace(/ |\s/g, ' ') + ' ₽';
-const plural = n => {
-  const m10 = n % 10, m100 = n % 100;
-  if (m10 === 1 && m100 !== 11) return 'вещь';
-  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'вещи';
-  return 'вещей';
-};
+const plural = n => { const a = n % 10, b = n % 100;
+  if (a === 1 && b !== 11) return 'вещь';
+  if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'вещи';
+  return 'вещей'; };
 const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+const subtotal = () => items.reduce((s, i) => s + i.price * i.qty, 0);
+const total = () => subtotal() - Math.round(subtotal() * promo.discount);
 
+/* ================= Mode: mobile / desktop ================= */
+function setMode(mode) {
+  document.body.classList.toggle('is-mobile', mode === 'mobile');
+  document.body.classList.toggle('is-desktop', mode === 'desktop');
+  document.querySelectorAll('#switch button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  requestAnimationFrame(updateSticky);
+}
+document.querySelectorAll('#switch button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+
+/* ================= Cart ================= */
 function render() {
   $items.querySelectorAll('.card').forEach(c => c.remove());
   items.forEach(item => {
@@ -258,8 +391,7 @@ function render() {
   });
   updateSummary(false);
 }
-
-function cardEl(id){ return $items.querySelector(`.card[data-id="${id}"]`); }
+const cardEl = id => $items.querySelector(`.card[data-id="${id}"]`);
 
 function updateCard(item, animate = true) {
   const el = cardEl(item.id); if (!el) return;
@@ -273,14 +405,31 @@ function updateCard(item, animate = true) {
 }
 
 function updateSummary(animate = true) {
-  const total = items.reduce((s, i) => s + i.price * i.qty, 0);
   const count = items.reduce((s, i) => s + i.qty, 0);
-  $total.textContent = fmt(total);
   $badge.textContent = count;
   $badge.style.display = count ? '' : 'none';
   $subtitle.textContent = count ? `${count} ${plural(count)}. Летите налегке` : 'Пока пусто. Летите налегке';
-  if (animate) bump($total);
-  toggleGift(total >= THRESHOLD, animate);
+  setTotal(total(), animate);
+  toggleGift(subtotal() >= THRESHOLD, animate);
+}
+
+/* Total counts up/down to the new value, both in the summary and in the sticky bar */
+let totalAnim = 0;
+function setTotal(value, animate = true) {
+  cancelAnimationFrame(totalAnim);
+  const from = shownTotal, to = value;
+  if (!animate || from === to) {
+    shownTotal = to; $sumTotal.textContent = $barTotal.textContent = fmt(to); return;
+  }
+  bump($sumTotal); bump($barTotal);
+  const t0 = performance.now(), dur = 380;
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    shownTotal = Math.round(from + (to - from) * e);
+    $sumTotal.textContent = $barTotal.textContent = fmt(shownTotal);
+    if (p < 1) totalAnim = requestAnimationFrame(step);
+  };
+  totalAnim = requestAnimationFrame(step);
 }
 
 function change(id, delta) {
@@ -301,16 +450,10 @@ function removeItem(item) {
   el.animate([
     {height: h + 'px', marginBottom: GAP + 'px', opacity: 1, transform: 'scale(1)'},
     {height: '0px', marginBottom: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0, transform: 'scale(.96)'}
-  ], {duration: 350, easing: EASE}).onfinish = () => el.remove();
+  ], {duration: 350, easing: EASE}).onfinish = () => { el.remove(); updateSticky(); };
 }
 
-/* Gift: slot grows and pushes cards down, the card slides out from behind
-   the top card while scaling up and fading in. 600 ms. */
-/* Appear: 600 ms, slot grows and pushes cards down, gift scales up from .6 and fades in.
-   Disappear: the same motion reverted, but 300 ms with a fast start — no pause.
-   Each run starts from the current on-screen state, so quick +/− never jumps. */
-const HIDE_DURATION = 300;
-const HIDE_EASE = 'cubic-bezier(.4,0,.6,1)';
+/* ================= Gift (unchanged behaviour) ================= */
 const GIFT_HIDDEN = {opacity: 0, transform: 'translateY(16px) scale(.6)'};
 const GIFT_SHOWN  = {opacity: 1, transform: 'translateY(0px) scale(1)'};
 let giftAnims = [];
@@ -322,29 +465,159 @@ function toggleGift(show, animate = true) {
   const from = {opacity: cs.opacity, transform: cs.transform === 'none' ? 'none' : cs.transform};
   const fromH = $slot.getBoundingClientRect().height + 'px';
   giftAnims.forEach(a => a.cancel());
-  const opts = {
-    duration: animate ? (show ? DURATION : HIDE_DURATION) : 0,
-    easing: show ? EASE : HIDE_EASE,
-    fill: 'forwards'
-  };
+  const opts = {duration: animate ? (show ? DURATION : HIDE_DURATION) : 0, easing: show ? EASE : HIDE_EASE, fill: 'forwards'};
   giftAnims = [
     $slot.animate([{height: fromH}, {height: show ? (GIFT_H + GAP) + 'px' : '0px'}], opts),
     $gift.animate([giftAnims.length ? from : (show ? GIFT_HIDDEN : GIFT_SHOWN), show ? GIFT_SHOWN : GIFT_HIDDEN], opts),
   ];
 }
-function resetGift() {
-  giftAnims.forEach(a => a.cancel());
-  giftAnims = [];
+function resetGift() { giftAnims.forEach(a => a.cancel()); giftAnims = []; }
+
+/* ================= Sticky summary (mobile) =================
+   Short cart: the full summary sits right under the cards.
+   Long cart: while the full summary is below the fold, a compact bar is pinned
+   to the bottom. When the full summary scrolls into place, the bar scales down
+   into it (and scales back up when it leaves). */
+let atBottom = false;
+function updateSticky() {
+  if (!document.body.classList.contains('is-mobile')) { $bar.classList.remove('on'); return; }
+  if (promo.state !== 'idle' && !$bar.classList.contains('on')) return;   // user is working with the promo field
+  const view = $app.getBoundingClientRect();
+  const r = $summary.getBoundingClientRect();
+  const on = $bar.classList.contains('on');
+  const below = r.bottom - (view.bottom - 8);
+  if (!on && below > 6) $bar.classList.add('on');
+  else if (on && below <= 0) $bar.classList.remove('on');
+}
+$app.addEventListener('scroll', () => {
+  atBottom = $app.scrollTop + $app.clientHeight >= $app.scrollHeight - 2;
+  updateSticky();
+}, {passive: true});
+window.addEventListener('resize', updateSticky);
+new ResizeObserver(updateSticky).observe($items);
+/* The summary is the last block: if it grows while the user is at the bottom,
+   follow it every frame so the expansion reads as smooth, not as a jump. */
+new ResizeObserver(() => {
+  if (document.body.classList.contains('is-mobile') && (atBottom || promo.state !== 'idle')) {
+    const view = $app.getBoundingClientRect(), r = $summary.getBoundingClientRect();
+    const over = r.bottom - (view.bottom - 16);
+    if (over > 0 && r.top < view.bottom) $app.scrollTop += over;
+  }
+  updateSticky();
+}).observe($summary);
+
+/* ================= Promo code ================= */
+let morphAnim = null;
+/* Smoothly resize the promo block around a state change and scale the new content in */
+function morph(mutate, enterEl) {
+  const h0 = $promo.getBoundingClientRect().height;
+  if (morphAnim) morphAnim.cancel();
+  mutate();
+  const h1 = $promo.getBoundingClientRect().height;
+  if (Math.abs(h1 - h0) > .5) {
+    $promo.style.overflow = 'hidden';
+    morphAnim = $promo.animate([{height: h0 + 'px'}, {height: h1 + 'px'}], {duration: MORPH, easing: EASE});
+    morphAnim.onfinish = morphAnim.oncancel = () => { $promo.style.overflow = ''; morphAnim = null; };
+  }
+  if (enterEl) enterEl.animate([
+    {opacity: 0, transform: 'scale(.92)'},
+    {opacity: 1, transform: 'scale(1)'}
+  ], {duration: MORPH, easing: EASE});
 }
 
+function setPromo(state, opts = {}) {
+  const prev = promo.state;
+  promo.state = state;
+  const open = state !== 'idle';
+  const opening = open && prev === 'idle', closing = !open && prev !== 'idle';
+  const enterEl = opening ? $promoForm : closing ? $promoLink : (state === 'error' ? $caption : null);
+  morph(() => {
+    $promo.classList.toggle('open', open);
+    $promo.classList.toggle('is-checking', state === 'checking');
+    $promo.classList.toggle('is-error', state === 'error');
+    $promo.classList.toggle('is-applied', state === 'applied');
+    $input.readOnly = state === 'checking' || state === 'applied';
+    $pbtn.disabled = state === 'checking';
+  }, enterEl);
+  if (enterEl === $promoForm) $promoForm.style.transformOrigin = '0 50%';
+  syncPromoButton();
+  if (opening && !opts.noFocus) $input.focus({preventScroll: true});
+}
+
+function syncPromoButton() {
+  const s = promo.state;
+  let icon = 'cross', label = 'Закрыть';
+  if (s === 'checking') { icon = 'spin'; label = 'Проверяем'; }
+  else if (s === 'applied') { icon = 'cross'; label = 'Удалить промокод'; }
+  else if ($input.value.trim()) { icon = 'arrow'; label = 'Применить'; }
+  $pbtn.dataset.icon = icon;
+  $pbtn.setAttribute('aria-label', label);
+}
+
+$promoLink.addEventListener('click', () => {
+  atBottom = $app.scrollTop + $app.clientHeight >= $app.scrollHeight - 40;
+  setPromo('open');
+});
+
+$input.addEventListener('input', () => {
+  if (promo.state === 'error') setPromo('open');
+  syncPromoButton();
+});
+$input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitPromo(); } });
+
+$pbtn.addEventListener('click', () => {
+  const s = promo.state;
+  if (s === 'checking') return;
+  if (s === 'applied') { removePromo(); return; }
+  if ($input.value.trim()) submitPromo();
+  else { $input.value = ''; setPromo('idle'); }
+});
+
+let checkTimer = 0;
+function submitPromo() {
+  if (promo.state === 'checking' || promo.state === 'applied') return;
+  const code = $input.value.trim().toUpperCase();   // регистр не учитываем, пробелы обрезаем
+  if (!code) return;
+  $input.value = code;
+  $input.blur();
+  setPromo('checking');
+  clearTimeout(checkTimer);
+  checkTimer = setTimeout(() => {
+    if (code in PROMO_CODES) {
+      promo.code = code; promo.discount = PROMO_CODES[code];
+      setPromo('applied');
+      setTotal(total());
+    } else {
+      setPromo('error');
+      $input.focus({preventScroll: true});
+    }
+  }, CHECK_DELAY);
+}
+
+function removePromo() {
+  promo.code = ''; promo.discount = 0;
+  $input.value = '';
+  setPromo('idle');
+  setTotal(total());
+}
+
+/* ================= Reset ================= */
 function reset() {
   items = INITIAL.map(i => ({...i}));
-  giftShown = false;
-  resetGift();
+  giftShown = false; resetGift();
+  clearTimeout(checkTimer);
+  promo = {state:'idle', code:'', discount:0};
+  $input.value = '';
+  $promo.className = 'promo';
+  $input.readOnly = false; $pbtn.disabled = false; syncPromoButton();
+  shownTotal = 0;
   render();
-  document.getElementById('scroll').scrollTo({top: 0});
+  $app.scrollTo({top: 0});
+  updateSticky();
 }
-document.getElementById('reset').addEventListener('click', reset);
+$('reset').addEventListener('click', reset);
+
+setMode(window.innerWidth >= 1100 ? 'desktop' : 'mobile');
 reset();
 </script>
 </body>
