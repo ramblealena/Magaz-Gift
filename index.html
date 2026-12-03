@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Onest:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
   :root{
+    --kb-h:288px;
     --bg:#111213; --card:#1d1e20; --gift-card:#27282a; --chip:#3d3f43;
     --text:#eeefef; --muted:#8a8f94; --icon:#9da2a6; --blue:#1772f3; --accent:#fa742d;
     --field:#3d3f43; --comp2:rgba(255,255,255,.12);
@@ -185,6 +186,26 @@
   .bar-line::after{content:"";position:absolute;right:1px;top:50%;width:7px;height:7px;border-top:1px solid #8a8a8a;border-right:1px solid #8a8a8a;transform:translateY(-50%) rotate(45deg)}
   .bar-total{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}
 
+  /* ---------- Keyboard (mobile prototype) ---------- */
+  .main{transition:padding-bottom .32s var(--ease)}
+  .kb-open .main{padding-bottom:calc(var(--kb-h) + 120px);transition:none}
+  .keyboard{position:absolute;left:0;right:0;bottom:0;height:var(--kb-h);z-index:30;background:#1f2023;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;
+    transform:translateY(100%);transition:transform .32s var(--ease);user-select:none;-webkit-user-select:none}
+  .kb-open .keyboard{transform:none}
+  .is-desktop .keyboard{display:none}
+  .kb-bar{height:34px;display:flex;align-items:center;justify-content:space-around;color:#9aa0a6;font-size:13px}
+  .kb-row{display:flex;gap:5px;justify-content:center;padding:0 2px}
+  .kb-row.mid{padding:0 18px}
+  .key{flex:1;height:42px;border-radius:7px;background:#3c3e42;color:#e8eaed;font-size:20px;line-height:42px;text-align:center;font-family:"Roboto","Inter",sans-serif;transition:background .08s}
+  .key.fn{flex:1.5;background:#2d2f33;font-size:14px}
+  .key.space{flex:4.6}
+  .key.done{flex:1.5;background:#8ab4f8;color:#202124}
+  .key:active,.key.down{background:#5f6368}
+  .key.done:active,.key.done.down{background:#aecbfa}
+  .kb-nav{height:18px;display:flex;justify-content:center;align-items:center}
+  .kb-nav i{width:108px;height:4px;border-radius:2px;background:#9aa0a6}
+
   /* ---------- Prototype chrome ---------- */
   .switch{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:50;display:flex;padding:3px;border-radius:12px;background:#1d1e20;border:1px solid #2b2d30}
   .is-mobile .switch{left:16px;top:16px;transform:none}
@@ -300,6 +321,15 @@
     </div>
   </div>
 
+  <div class="keyboard" id="keyboard" aria-hidden="true">
+    <div class="kb-bar"><span>AVIASALES</span><span>Aviasales</span><span>aviasales</span></div>
+    <div class="kb-row"><b class="key">q</b><b class="key">w</b><b class="key">e</b><b class="key">r</b><b class="key">t</b><b class="key">y</b><b class="key">u</b><b class="key">i</b><b class="key">o</b><b class="key">p</b></div>
+    <div class="kb-row mid"><b class="key">a</b><b class="key">s</b><b class="key">d</b><b class="key">f</b><b class="key">g</b><b class="key">h</b><b class="key">j</b><b class="key">k</b><b class="key">l</b></div>
+    <div class="kb-row"><b class="key fn" data-k="shift">⇧</b><b class="key">z</b><b class="key">x</b><b class="key">c</b><b class="key">v</b><b class="key">b</b><b class="key">n</b><b class="key">m</b><b class="key fn" data-k="back">⌫</b></div>
+    <div class="kb-row"><b class="key fn" data-k="none">?123</b><b class="key">,</b><b class="key space" data-k="space">English</b><b class="key">.</b><b class="key done" data-k="done">✓</b></div>
+    <div class="kb-nav"><i></i></div>
+  </div>
+
   <div class="sticky-bar" id="stickyBar" aria-hidden="true">
     <div class="bar-row">
       <span class="bar-label">Итого</span>
@@ -388,6 +418,7 @@ function setMode(mode) {
   document.body.classList.toggle('is-desktop', mode === 'desktop');
   document.querySelectorAll('#switch button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
   refitGift();
+  if (typeof closeKeyboard === 'function' && kbOpen) closeKeyboard();
   requestAnimationFrame(updateSticky);
 }
 document.querySelectorAll('#switch button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
@@ -508,6 +539,7 @@ function resetGift() { giftAnims.forEach(a => a.cancel()); giftAnims = []; }
 let atBottom = false;
 function updateSticky() {
   if (!document.body.classList.contains('is-mobile')) { $bar.classList.remove('on'); return; }
+  if (kbOpen) { $bar.classList.remove('on'); return; }
   if (promo.state !== 'idle' && !$bar.classList.contains('on')) return;   // user is working with the promo field
   const view = $app.getBoundingClientRect();
   const r = $summary.getBoundingClientRect();
@@ -525,6 +557,7 @@ new ResizeObserver(updateSticky).observe($items);
 /* The summary is the last block: if it grows while the user is at the bottom,
    follow it every frame so the expansion reads as smooth, not as a jump. */
 new ResizeObserver(() => {
+  if (kbOpen) { if (!kbScrollAnim) $app.scrollTop = centerTarget(); return; }
   if (document.body.classList.contains('is-mobile') && (atBottom || promo.state !== 'idle')) {
     const view = $app.getBoundingClientRect(), r = $summary.getBoundingClientRect();
     const over = r.bottom - (view.bottom - 16);
@@ -597,7 +630,7 @@ $pbtn.addEventListener('click', () => {
   if (s === 'checking') return;
   if (s === 'applied') { removePromo(); return; }
   if ($input.value.trim()) submitPromo();
-  else { $input.value = ''; setPromo('idle'); }
+  else { $input.value = ''; closeKeyboard(); setPromo('idle'); }
 });
 
 let checkTimer = 0;
@@ -606,7 +639,6 @@ function submitPromo() {
   const code = $input.value.trim().toUpperCase();   // регистр не учитываем, пробелы обрезаем
   if (!code) return;
   $input.value = code;
-  $input.blur();
   setPromo('checking');
   clearTimeout(checkTimer);
   checkTimer = setTimeout(() => {
@@ -614,6 +646,7 @@ function submitPromo() {
       promo.code = code; promo.discount = PROMO_CODES[code];
       setPromo('applied');
       setTotal(total());
+      closeKeyboard();
     } else {
       setPromo('error');
       $input.focus({preventScroll: true});
@@ -628,11 +661,75 @@ function removePromo() {
   setTotal(total());
 }
 
+/* ================= Keyboard (mobile) =================
+   Focus on the promo field: the keyboard slides up (288 pt, as in the frames),
+   the page scrolls so the field sits in the centre of the space above it.
+   In the phone mockup the keyboard is drawn (and works); on a real phone
+   the system keyboard is used and the field is centred in the visual viewport. */
+const $kb = $('keyboard');
+const realTouch = matchMedia('(pointer: coarse)').matches && window.innerWidth <= 500;
+let kbOpen = false, kbScrollAnim = 0, shift = true;
+const isMobile = () => document.body.classList.contains('is-mobile');
+
+function centerTarget() {
+  const view = $app.getBoundingClientRect(), f = $input.closest('.field').getBoundingClientRect();
+  const visible = $app.clientHeight - (realTouch ? 0 : $kb.offsetHeight);
+  const t = $app.scrollTop + (f.top + f.height / 2 - view.top) - visible / 2;
+  return Math.max(0, Math.min(t, $app.scrollHeight - $app.clientHeight));
+}
+function scrollToCenter(dur = 320) {
+  cancelAnimationFrame(kbScrollAnim);
+  const from = $app.scrollTop, t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+    $app.scrollTop = from + (centerTarget() - from) * e;
+    kbScrollAnim = p < 1 ? requestAnimationFrame(step) : 0;
+  };
+  kbScrollAnim = requestAnimationFrame(step);
+}
+function openKeyboard() {
+  if (!isMobile() || kbOpen) return;
+  kbOpen = true;
+  if (realTouch) { setTimeout(() => scrollToCenter(250), 300); return; }
+  document.body.classList.add('kb-open');
+  $bar.classList.remove('on');
+  scrollToCenter();
+}
+function closeKeyboard() {
+  if (!kbOpen) return;
+  kbOpen = false;
+  cancelAnimationFrame(kbScrollAnim); kbScrollAnim = 0;
+  document.body.classList.remove('kb-open');
+  if (document.activeElement === $input) $input.blur();
+  setTimeout(updateSticky, 340);
+}
+
+$input.addEventListener('focus', openKeyboard);
+/* tap outside the promo block (and outside the keyboard) hides the keyboard */
+$app.addEventListener('pointerdown', e => {
+  if (kbOpen && !e.target.closest('.promo')) closeKeyboard();
+});
+/* the drawn keyboard types into the field */
+$kb.addEventListener('pointerdown', e => {
+  e.preventDefault();                                   // keep focus in the field
+  const key = e.target.closest('.key'); if (!key) return;
+  key.classList.add('down'); setTimeout(() => key.classList.remove('down'), 120);
+  const k = key.dataset.k;
+  if (k === 'done') { $input.value.trim() ? submitPromo() : closeKeyboard(); return; }
+  if (k === 'none' || $input.readOnly) return;
+  if (k === 'shift') { shift = !shift; return; }
+  if (k === 'back') $input.value = $input.value.slice(0, -1);
+  else if (k === 'space') $input.value += ' ';
+  else { $input.value += shift ? key.textContent.toUpperCase() : key.textContent; }
+  $input.dispatchEvent(new Event('input'));
+});
+
 /* ================= Reset ================= */
 function reset() {
   items = INITIAL.map(i => ({...i}));
   giftShown = false; resetGift();
   clearTimeout(checkTimer);
+  closeKeyboard();
   promo = {state:'idle', code:'', discount:0};
   $input.value = '';
   $promo.className = 'promo';
