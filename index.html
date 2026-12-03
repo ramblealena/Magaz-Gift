@@ -173,14 +173,17 @@
   @keyframes spin{to{transform:rotate(360deg)}}
 
   /* ---------- Sticky bar (mobile, long cart) ---------- */
-  .sticky-bar{position:absolute;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;
-    background:rgba(29,30,32,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:16px 12px 12px;
-    transform-origin:50% 100%;opacity:0;transform:translateY(18px) scale(.9);pointer-events:none;
-    transition:opacity .22s ease,transform .32s var(--ease)}
-  .sticky-bar.on{opacity:1;transform:none;pointer-events:auto}
+  /* Geometry (top/left/width/height/padding/radius) is driven from JS every frame:
+     the bar morphs between its docked rect and the inline summary's rect. */
+  .sticky-bar{position:absolute;left:8px;top:0;width:0;height:0;z-index:20;border-radius:26px;padding:16px 18px 12px;
+    display:flex;flex-direction:column;justify-content:flex-end;visibility:hidden;overflow:hidden}
+  .sticky-bar.on{visibility:visible}
+  .bar-bg{position:absolute;inset:0;border-radius:inherit;background:rgba(29,30,32,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.08)}
+  .sticky-bar .cta{position:relative}
+  .sticky-bar .bar-row{position:absolute;left:0;right:0;top:16px}
   .is-desktop .sticky-bar{display:none}
-  .bar-row{display:flex;align-items:center;gap:16px;padding:0 6px 14px}
-  .bar-label{font-size:19px;font-weight:600}
+  .bar-row{display:flex;align-items:center;gap:16px;min-height:25px}
+  .bar-label{font-size:19px;font-weight:700}
   .bar-line{flex:1;height:10px;position:relative}
   .bar-line::before{content:"";position:absolute;left:0;right:2px;top:50%;height:1px;background:#8a8a8a}
   .bar-line::after{content:"";position:absolute;right:1px;top:50%;width:7px;height:7px;border-top:1px solid #8a8a8a;border-right:1px solid #8a8a8a;transform:translateY(-50%) rotate(45deg)}
@@ -339,7 +342,8 @@
   </div>
 
   <div class="sticky-bar" id="stickyBar" aria-hidden="true">
-    <div class="bar-row">
+    <div class="bar-bg" id="barBg"></div>
+    <div class="bar-row" id="barRow">
       <span class="bar-label">Итого</span>
       <span class="bar-line"></span>
       <span class="bar-total" id="barTotal">15 000 ₽</span>
@@ -566,19 +570,69 @@ function resetGift() { giftAnims.forEach(a => a.cancel()); giftAnims = []; }
    to the bottom. When the full summary scrolls into place, the bar scales down
    into it (and scales back up when it leaves). */
 let atBottom = false;
-function updateSticky() {
-  if (!document.body.classList.contains('is-mobile')) { $bar.classList.remove('on'); return; }
-  if (kbOpen) { $bar.classList.remove('on'); return; }
-  const view = $app.getBoundingClientRect();
-  const r = $summary.getBoundingClientRect();
-  const on = $bar.classList.contains('on');
-  const below = r.bottom - (view.bottom - 8);
-  if (!on && below > 6) $bar.classList.add('on');
-  else if (on && below <= 0) $bar.classList.remove('on');
+/* ---- Morph between the docked bar and the inline summary ----
+   p = 0: summary is far below → compact bar docked at the bottom.
+   p = 1: summary reached its place → the bar has become the summary.
+   In between (one summary-height of scroll) the bar's box is interpolated
+   onto the summary's box, its content cross-fades into the summary's content,
+   so the bar "stands in" for the summary and the summary "lifts off" as the bar. */
+const lerp = (a, b, t) => a + (b - a) * t;
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const $barBg = $('barBg'), $barRow = $('barRow');
+let barP = -1;
+function updateSticky(fromScroll) {
+  const mobile = document.body.classList.contains('is-mobile');
+  const resetSummary = () => { $summary.style.opacity = ''; $summary.style.transform = ''; $summary.style.clipPath = ''; };
+  if (!mobile || kbOpen) {
+    $bar.classList.remove('on'); resetSummary(); barP = -1; return;
+  }
+  // layout position of the summary (unaffected by its own transform / phone zoom)
+  const vh = $app.clientHeight, vw = $app.clientWidth;
+  const sTop = $summary.offsetTop - $app.scrollTop;
+  const S = {top: sTop, bottom: sTop + $summary.offsetHeight, left: $summary.offsetLeft, right: $summary.offsetLeft + $summary.offsetWidth};
+  const ctaH = 48, rowH = 25;
+  const dockH = 16 + rowH + 14 + ctaH + 12;
+  const D = {top: vh - 8 - dockH, bottom: vh - 8, left: 8, right: vw - 8};
+  const range = Math.max(120, S.bottom - S.top);
+  const p = clamp01((D.bottom + range - S.bottom) / range);
+  const q = clamp01((p - .3) / .7);                 // content cross-fade
+  const animate = fromScroll !== true && barP >= 0 && Math.abs(p - barP) > .02;
+  barP = p;
+
+  const tr = animate ? 'top .32s var(--ease),left .32s var(--ease),width .32s var(--ease),height .32s var(--ease),padding .32s var(--ease),border-radius .32s var(--ease)' : 'none';
+  const tro = animate ? 'opacity .32s var(--ease)' : 'none';
+  $bar.style.transition = tr; $barBg.style.transition = tro; $barRow.style.transition = tro;
+  $summary.style.transition = animate ? 'opacity .32s var(--ease),transform .32s var(--ease),clip-path .32s var(--ease)' : 'none';
+
+  if (p >= 1) {                                       // summary in place: it is the summary
+    $bar.classList.remove('on'); resetSummary(); return;
+  }
+  $bar.classList.add('on');
+  const top = lerp(D.top, S.top, p), bottom = lerp(D.bottom, S.bottom, p);
+  const left = lerp(D.left, S.left, p), right = lerp(D.right, S.right, p);
+  Object.assign($bar.style, {
+    top: top + 'px', left: left + 'px', width: (right - left) + 'px', height: (bottom - top) + 'px',
+    padding: `0 ${lerp(12, 0, p)}px ${lerp(12, 0, p)}px`,
+    borderRadius: lerp(26, 16, p) + 'px'
+  });
+  const dy0 = bottom - S.bottom;
+  // the row rides on the summary's own «Итого» line once that line is inside the box
+  const rowTop = lerp(lerp(16, 12, p), (S.top + dy0 + 12) - top, q);
+  $barRow.style.top = rowTop + 'px';
+  $barRow.style.padding = `0 ${lerp(18, 16, p)}px`;
+  $barBg.style.opacity = 1 - q;
+  $barRow.style.opacity = 1 - q;
+  /* the real summary rides inside the bar's box: bottom-aligned with it and
+     clipped to it, so the bar visibly opens up into the summary */
+  const dy = bottom - S.bottom;
+  $summary.style.transform = `translateY(${dy}px)`;
+  const cTop = Math.max(0, top - (S.top + dy)), cL = Math.max(0, left - S.left), cR = Math.max(0, S.right - right);
+  $summary.style.clipPath = `inset(${cTop}px ${cR}px 0 ${cL}px round ${lerp(26, 16, p)}px)`;
+  $summary.style.opacity = q;
 }
 $app.addEventListener('scroll', () => {
   atBottom = $app.scrollTop + $app.clientHeight >= $app.scrollHeight - 2;
-  updateSticky();
+  updateSticky(true);
 }, {passive: true});
 window.addEventListener('resize', updateSticky);
 new ResizeObserver(updateSticky).observe($items);
