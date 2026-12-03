@@ -583,7 +583,7 @@ const $barBg = $('barBg'), $barRow = $('barRow');
    crosses the threshold the bar runs the full morph (MORPH_MS) to the end,
    even if the finger stops. The geometry is re-read every frame, so the box
    stays glued to the summary while the page keeps moving. */
-const MORPH_MS = 460;
+const MORPH_MS = 414;   // 460 ms − 10%
 let barP = -1, barTarget = 0, barTween = 0;
 const resetSummary = () => { $summary.style.opacity = ''; $summary.style.transform = ''; $summary.style.clipPath = ''; };
 
