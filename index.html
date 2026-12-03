@@ -579,34 +579,57 @@ let atBottom = false;
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp01 = v => Math.max(0, Math.min(1, v));
 const $barBg = $('barBg'), $barRow = $('barRow');
-let barP = -1;
-function updateSticky(fromScroll) {
+/* The switch is triggered by scroll, but plays in time: once the summary
+   crosses the threshold the bar runs the full morph (MORPH_MS) to the end,
+   even if the finger stops. The geometry is re-read every frame, so the box
+   stays glued to the summary while the page keeps moving. */
+const MORPH_MS = 460;
+let barP = -1, barTarget = 0, barTween = 0;
+const resetSummary = () => { $summary.style.opacity = ''; $summary.style.transform = ''; $summary.style.clipPath = ''; };
+
+function stickyGeometry() {
+  const vh = $app.clientHeight, vw = $app.clientWidth;
+  const sTop = $summary.offsetTop - $app.scrollTop;      // layout position, unaffected by transforms / zoom
+  const S = {top: sTop, bottom: sTop + $summary.offsetHeight, left: $summary.offsetLeft, right: $summary.offsetLeft + $summary.offsetWidth};
+  const dockH = 16 + 25 + 14 + 48 + 12;
+  const D = {top: vh - 8 - dockH, bottom: vh - 8, left: 8, right: vw - 8};
+  return {S, D, range: Math.max(120, S.bottom - S.top)};
+}
+
+function updateSticky() {
   const mobile = document.body.classList.contains('is-mobile');
-  const resetSummary = () => { $summary.style.opacity = ''; $summary.style.transform = ''; $summary.style.clipPath = ''; };
   if (!mobile || kbOpen) {
+    cancelAnimationFrame(barTween); barTween = 0;
     $bar.classList.remove('on'); resetSummary(); barP = -1; return;
   }
-  // layout position of the summary (unaffected by its own transform / phone zoom)
-  const vh = $app.clientHeight, vw = $app.clientWidth;
-  const sTop = $summary.offsetTop - $app.scrollTop;
-  const S = {top: sTop, bottom: sTop + $summary.offsetHeight, left: $summary.offsetLeft, right: $summary.offsetLeft + $summary.offsetWidth};
-  const ctaH = 48, rowH = 25;
-  const dockH = 16 + rowH + 14 + ctaH + 12;
-  const D = {top: vh - 8 - dockH, bottom: vh - 8, left: 8, right: vw - 8};
-  const range = Math.max(120, S.bottom - S.top);
-  const p = clamp01((D.bottom + range - S.bottom) / range);
-  const q = clamp01((p - .3) / .7);                 // content cross-fade
-  const animate = fromScroll !== true && barP >= 0 && Math.abs(p - barP) > .02;
-  barP = p;
-
-  const tr = animate ? 'top .32s var(--ease),left .32s var(--ease),width .32s var(--ease),height .32s var(--ease),padding .32s var(--ease),border-radius .32s var(--ease)' : 'none';
-  const tro = animate ? 'opacity .32s var(--ease)' : 'none';
-  $bar.style.transition = tr; $barBg.style.transition = tro; $barRow.style.transition = tro;
-  $summary.style.transition = animate ? 'opacity .32s var(--ease),transform .32s var(--ease),clip-path .32s var(--ease)' : 'none';
-
-  if (p >= 1) {                                       // summary in place: it is the summary
-    $bar.classList.remove('on'); resetSummary(); return;
+  const {S, D, range} = stickyGeometry();
+  const over = S.bottom - D.bottom;                     // how far the summary still is below its docked spot
+  let target = barTarget;
+  if (over <= range * 0.35) target = 1;                 // summary mostly in view → become the summary
+  else if (over > range * 0.55) target = 0;             // summary left → become the bar again (hysteresis)
+  if (barP < 0) { barP = barTarget = target; }          // first frame / after keyboard: no animation
+  if (target !== barTarget) {
+    barTarget = target;
+    const from = barP, t0 = performance.now(), dur = MORPH_MS * Math.abs(target - from);
+    cancelAnimationFrame(barTween);
+    const step = now => {
+      const t = Math.min(1, (now - t0) / Math.max(1, dur));
+      barP = from + (target - from) * (1 - Math.pow(1 - t, 3));
+      renderSticky();
+      barTween = t < 1 ? requestAnimationFrame(step) : 0;
+    };
+    barTween = requestAnimationFrame(step);
   }
+  renderSticky();
+}
+
+function renderSticky() {
+  if (barP < 0) return;
+  const p = barP, {S, D} = stickyGeometry();
+  const q = clamp01((p - .3) / .7);                     // content cross-fade
+  $bar.style.transition = $barBg.style.transition = $barRow.style.transition = $summary.style.transition = 'none';
+
+  if (p >= 1) { $bar.classList.remove('on'); resetSummary(); return; }   // it is the summary now
   $bar.classList.add('on');
   const top = lerp(D.top, S.top, p), bottom = lerp(D.bottom, S.bottom, p);
   const left = lerp(D.left, S.left, p), right = lerp(D.right, S.right, p);
@@ -615,16 +638,14 @@ function updateSticky(fromScroll) {
     padding: `0 ${lerp(12, 0, p)}px ${lerp(12, 0, p)}px`,
     borderRadius: lerp(26, 16, p) + 'px'
   });
-  const dy0 = bottom - S.bottom;
-  // the row rides on the summary's own «Итого» line once that line is inside the box
-  const rowTop = lerp(lerp(16, 12, p), (S.top + dy0 + 12) - top, q);
-  $barRow.style.top = rowTop + 'px';
+  const dy = bottom - S.bottom;
+  // «Итого» of the bar slides onto the summary's own «Итого» line
+  $barRow.style.top = lerp(lerp(16, 12, p), (S.top + dy + 12) - top, q) + 'px';
   $barRow.style.padding = `0 ${lerp(18, 16, p)}px`;
   $barBg.style.opacity = 1 - q;
   $barRow.style.opacity = 1 - q;
   /* the real summary rides inside the bar's box: bottom-aligned with it and
      clipped to it, so the bar visibly opens up into the summary */
-  const dy = bottom - S.bottom;
   $summary.style.transform = `translateY(${dy}px)`;
   const cTop = Math.max(0, top - (S.top + dy)), cL = Math.max(0, left - S.left), cR = Math.max(0, S.right - right);
   $summary.style.clipPath = `inset(${cTop}px ${cR}px 0 ${cL}px round ${lerp(26, 16, p)}px)`;
@@ -632,7 +653,7 @@ function updateSticky(fromScroll) {
 }
 $app.addEventListener('scroll', () => {
   atBottom = $app.scrollTop + $app.clientHeight >= $app.scrollHeight - 2;
-  updateSticky(true);
+  updateSticky();
 }, {passive: true});
 window.addEventListener('resize', updateSticky);
 new ResizeObserver(updateSticky).observe($items);
