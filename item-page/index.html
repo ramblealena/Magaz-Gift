@@ -11,9 +11,20 @@
 <style>
   /* Tokens — shared with Magaz-Gift */
   :root{
-    --bg:#111213; --card:#1d1e20; --chip:#3d3f43;
-    --text:#eeefef; --muted:#8a8f94; --blue:#0c73fe; --accent:#fa742d;
-    --comp2:rgba(255,255,255,.12); --soft:rgba(255,255,255,.04);
+    /* Semantic colors // Семантика (dark mode) from «1. Токены дизайн-системы» */
+    --bg:#141414;                       /* screen/white background */
+    --card:#1d1e20;                     /* card/white on screen background */
+    --chip:#3d3f43;                     /* component bg/primary */
+    --comp2:rgba(255,255,255,.12);      /* component bg/secondary */
+    --soft:#1d1e20;                     /* card/white on screen background */
+    --text:#eeefef;                     /* text/primary */
+    --muted:#8a8f94;                    /* text/secondary, icon/default */
+    --link:#1781f3;                     /* text/link default, text/brand */
+    --brand-bg:rgba(23,129,243,.12);    /* accent/shading brand */
+    --warn:#fbc971;                     /* text/warning */
+    --warn-bg:rgba(250,175,46,.12);     /* accent/shading yellow */
+    --blue:#1781f3;                     /* accent/brand primary 500 */
+    --accent:#fa742d;                   /* orange/500 — primary button */
     --ok:#46be5f;
     --ease:cubic-bezier(.22,.8,.24,1);
     --head-h:44px;
@@ -53,7 +64,7 @@
   .top-actions{display:flex;align-items:center;gap:14px}
   .bag{position:relative;width:24px;height:24px}
   .is-desktop .bag,.is-desktop .avatar{width:28px;height:28px}
-  .badge{position:absolute;top:-5px;right:-9px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;line-height:15px;text-align:center;border:1.5px solid var(--bg);box-sizing:content-box;opacity:0}
+  .badge{position:absolute;top:-5px;right:-9px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:var(--accent);color:var(--text);font-size:10px;font-weight:700;line-height:15px;text-align:center;border:1.5px solid var(--bg);box-sizing:content-box;opacity:0}
   .avatar{width:24px;height:24px;border-radius:50%}
   .bump{animation:bump .3s var(--ease)}
   @keyframes bump{40%{transform:scale(1.22)}}
@@ -80,93 +91,95 @@
   .price-row{display:flex;align-items:center;gap:8px;margin-top:12px}
   .is-desktop .price-row{gap:12px}
   .price{font-family:var(--brand);font-size:23px;line-height:25px;font-weight:800}
-  .stock{height:20px;padding:0 6px;border-radius:8px;background:rgba(250,175,46,.12);color:#fbc971;font-size:13px;line-height:20px;font-weight:600}
+  .stock{height:20px;padding:0 6px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-size:13px;line-height:20px;font-weight:600}
   .is-desktop .stock{height:22px;font-size:15px;line-height:22px}
 
   .group{display:flex;flex-direction:column;gap:12px}
-  .glabel{font-size:13px;line-height:17px;color:rgba(255,255,255,.5)}
-  .glabel b{color:#fff;font-weight:600;margin-left:8px}
+  .glabel{font-size:13px;line-height:17px;color:var(--muted)}
+  .glabel b{color:var(--text);font-weight:600;margin-left:8px}
   .sizes{display:flex;gap:4px;flex-wrap:wrap}
   .size{width:44px;height:44px;border-radius:8px;border:1px solid #fff;font-size:11px;line-height:14px;font-weight:700;display:grid;place-items:center;transition:background .15s,color .15s,border-color .15s,transform .1s}
   .size:active{transform:scale(.94)}
-  .size.on{background:#fff;color:#000;border-color:#fff}
+  .size.on{background:#fff;color:#000;border-color:var(--text)}
   .size.oos{color:#8a8f94;border-color:#8a8f94;cursor:not-allowed;
     background:linear-gradient(to top right,transparent calc(50% - .5px),#8a8f94 calc(50% - .5px),#8a8f94 calc(50% + .5px),transparent calc(50% + .5px))}
   .guide{display:inline-flex;align-items:center;gap:6px;font-size:15px;line-height:19px;font-weight:700;align-self:flex-start}
   .colors{display:flex;gap:14.7px}
   .sw{width:44px;height:44px;border-radius:50%;position:relative;transition:transform .1s}
   .sw::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent;transition:border-color .15s}
-  .sw.on::after{border-color:#fff}
+  .sw.on::after{border-color:var(--text)}
   .sw:active{transform:scale(.94)}
   .shake{animation:shake .45s var(--ease)}
   @keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 
   .cta-row{display:flex;gap:8px;height:48px}
-  .btn{flex:1;min-width:0;height:48px;border-radius:16px;background:var(--accent);color:#fff;font-size:17px;line-height:22px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:0 16px;transition:background .2s,color .2s,transform .1s}
+  .btn{flex:1;min-width:0;height:48px;border-radius:16px;background:var(--accent);color:var(--text);font-size:17px;line-height:22px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:0 16px;transition:background .2s,color .2s,transform .1s}
   .btn:active{transform:scale(.98)}
   .btn.off{background:rgba(250,116,45,.38);color:rgba(255,255,255,.55)}
   .btn.done{background:var(--comp2)}
   .sq{flex:none;width:48px;height:48px;border-radius:16px;background:var(--comp2);display:grid;place-items:center}
-  .spinner{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite}
+  .spinner{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:var(--text);animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
 
   .desc{font-size:17px;line-height:25px}
   /* model params + article */
   .model{display:flex;flex-direction:column;gap:8px}
-  .model p{font-size:15px;line-height:22px;color:rgba(255,255,255,.8)}
-  .article{display:flex;align-items:center;gap:6px;font-size:13px;line-height:17px;color:rgba(255,255,255,.5)}
-  .article b{font-weight:400;color:rgba(255,255,255,.8)}
+  .model p{font-size:15px;line-height:22px;color:var(--text)}
+  .article{display:flex;align-items:center;gap:6px;font-size:13px;line-height:17px;color:var(--muted)}
+  .article b{font-weight:400;color:var(--text)}
   .article button{width:20px;height:20px;display:grid;place-items:center}
   /* docs accordion */
   .docs{background:var(--soft);border-radius:20px;padding:16px}
-  .docs-h{width:100%;display:flex;align-items:center;gap:8px;font-size:15px;line-height:19px;font-weight:600;color:#fff;text-align:left}
+  .docs-h{width:100%;display:flex;align-items:center;gap:8px;font-size:15px;line-height:19px;font-weight:600;color:var(--text);text-align:left}
   .docs-h span{flex:1}
   .docs-h .chev{transition:transform .25s var(--ease)}
   .docs.open .docs-h .chev{transform:rotate(180deg)}
   .docs-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s var(--ease)}
   .docs.open .docs-b{grid-template-rows:1fr}
   .docs-b>div{overflow:hidden}
-  .docs-b p{padding-top:12px;font-size:15px;line-height:22px;color:rgba(255,255,255,.8)}
-  .docs-b a{display:inline-block;margin-top:8px;font-size:15px;font-weight:600;color:#3d8dff;text-decoration:none}
+  .docs-b p{padding-top:12px;font-size:15px;line-height:22px;color:var(--text)}
+  .docs-b a{display:inline-block;margin-top:8px;font-size:15px;font-weight:600;color:var(--link);text-decoration:none}
   /* variant availability */
   .size.na{color:#8a8f94;border-color:#8a8f94;cursor:not-allowed;
     background:linear-gradient(to top right,transparent calc(50% - .5px),#8a8f94 calc(50% - .5px),#8a8f94 calc(50% + .5px),transparent calc(50% + .5px))}
   .sw.na::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:#8a8f94;transform:rotate(45deg)}
   .sizes-wrap{position:relative}
-  .tip{position:absolute;left:0;bottom:calc(100% + 8px);z-index:5;max-width:280px;padding:8px 12px;border-radius:12px;background:#0c73fe;color:#fff;font-size:13px;line-height:17px;font-weight:600;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .25s var(--ease)}
+  .tip{position:absolute;left:0;bottom:calc(100% + 8px);z-index:5;max-width:280px;padding:8px 12px;border-radius:12px;background:#0c73fe;color:var(--text);font-size:13px;line-height:17px;font-weight:600;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .25s var(--ease)}
   .tip.on{opacity:1;transform:none}
   .tip::after{content:"";position:absolute;left:var(--arrow,20px);top:100%;border:6px solid transparent;border-top-color:#0c73fe}
   /* quantity stepper */
-  .stepper{flex:none;display:flex;align-items:center;height:48px;border-radius:16px;background:var(--comp2)}
-  .stepper button{width:44px;height:48px;font-size:20px;font-weight:600;display:grid;place-items:center}
+  .stepper{flex:none;display:flex;align-items:center;gap:4px;height:48px;padding:0 4px}   /* Stepper --Current, Size=S, On Dark */
+  .stepper button{width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;font-weight:500;display:grid;place-items:center;background:var(--comp2);color:var(--text)}
+  .stepper button[data-plus]{background:var(--blue);color:#fff}
   .stepper button:disabled{opacity:.3;cursor:not-allowed}
   .stepper b{min-width:32px;text-align:center;font-size:17px;font-weight:600}
-  .cta-help{font-size:13px;line-height:17px;color:rgba(255,255,255,.5);margin-top:-16px}
+  .cta-help{font-size:13px;line-height:17px;color:var(--muted);margin-top:-16px}
   .cta-help:empty{display:none}
   /* salokot price */
   .salo-row{display:flex;align-items:center;gap:8px;margin-top:12px}
-  .old{font-size:15px;line-height:19px;color:rgba(255,255,255,.5);text-decoration:line-through}
-  .salo-badge{height:20px;padding:0 6px;border-radius:8px;background:rgba(12,115,254,.16);color:#78b2ff;font-size:13px;line-height:20px;font-weight:600}
-  .salo-info{margin-top:12px;padding:12px;border-radius:16px;background:rgba(12,115,254,.12);font-size:13px;line-height:17px;color:rgba(255,255,255,.85)}
+  .old{font-size:15px;line-height:19px;color:var(--muted);text-decoration:line-through}
+  .salo-badge{height:20px;padding:0 6px;border-radius:8px;background:var(--brand-bg);color:var(--link);font-size:13px;line-height:20px;font-weight:600}
+  .salo-info{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--card);font-size:15px;line-height:19px;color:var(--text);display:flex;gap:12px;align-items:flex-start}
+  .salo-info svg{flex:none}
   .is-salo .price-row,.salo{display:none}
   .is-salo .salo{display:block}
   /* sold out */
   .soldout{display:none;flex-direction:column;gap:16px}
   .is-sold .soldout{display:flex}
   .is-sold #pickers,.is-sold #ctaSlot,.is-sold #ctaHelp,.is-sold .stock,.is-sold .dock,.is-sold .fbar{display:none!important}
-  .so-badge{align-self:flex-start;height:24px;padding:0 8px;border-radius:8px;background:var(--comp2);font-size:15px;line-height:24px;font-weight:600}
-  .soldout p{font-size:15px;line-height:22px;color:rgba(255,255,255,.8)}
+  .so-badge{align-self:flex-start;height:24px;padding:0 8px;border-radius:8px;background:var(--comp2);color:var(--text);font-size:15px;line-height:24px;font-weight:600}
+  .soldout p{font-size:15px;line-height:22px;color:var(--text)}
   .sub{padding:20px;border-radius:24px;background:#0c73fe;display:flex;flex-direction:column;gap:12px}
   .sub h3{font-family:var(--brand);font-size:23px;line-height:25px;font-weight:800;text-align:center}
-  .sub input{height:48px;border-radius:14px;border:0;padding:0 16px;font:inherit;font-size:16px;background:rgba(255,255,255,.22);color:#fff}
+  .sub input{height:48px;border-radius:14px;border:0;padding:0 16px;font:inherit;font-size:16px;background:rgba(255,255,255,.22);color:var(--text)}
   .sub input::placeholder{color:rgba(255,255,255,.7)}
   .sub button{height:48px;border-radius:16px;background:#fff;color:#0c73fe;font-size:17px;font-weight:600}
   .sub small{font-size:11px;line-height:14px;text-align:center;color:rgba(255,255,255,.75)}
   .infos{display:flex;flex-direction:column;gap:8px}
   .info{background:var(--soft);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
-  .info-h{display:flex;align-items:center;gap:8px;font-size:15px;line-height:19px;font-weight:600;color:#fff}
+  .info-h{display:flex;align-items:center;gap:8px;font-size:15px;line-height:19px;font-weight:600;color:var(--text)}
   .info-ic{flex:none;width:24px;height:24px}
-  .info p{font-size:15px;line-height:22px;color:rgba(255,255,255,.8)}
+  .info p{font-size:15px;line-height:22px;color:var(--text)}
 
   /* ---------- Recommendations ---------- */
   .recs{padding:16px 0 48px}
@@ -181,8 +194,8 @@
   .rec .rimg img{width:100%;height:100%;object-fit:cover}
   .rec .rimg.empty{display:grid;place-items:center;background:linear-gradient(160deg,#2a2b2d,#202123)}
   .rec .rimg.empty span{font-size:13px;color:rgba(255,255,255,.35)}
-  .rec-n{margin-top:8px;color:#fff;font-size:13px;line-height:17px;font-weight:600}
-  .rec-p{font-size:13px;line-height:17px;color:rgba(255,255,255,.6)}
+  .rec-n{margin-top:8px;color:var(--text);font-size:13px;line-height:17px;font-weight:600}
+  .rec-p{font-size:13px;line-height:17px;color:var(--muted)}
 
   .footer{padding:40px 16px 120px;display:flex;flex-direction:column;align-items:center;gap:14px;font-size:13px;color:var(--muted);border-top:1px solid rgba(255,255,255,.06)}
   .footer a{color:var(--text);text-decoration:none}
@@ -198,8 +211,8 @@
   .fbar{top:0;transform:translateY(120%);visibility:hidden}
   .fthumb{flex:none;width:48px;height:48px;border-radius:16px;object-fit:cover}
   .finfo{flex:1;min-width:0}
-  .fname{font-size:13px;line-height:17px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .fprice{font-size:13px;line-height:17px;color:rgba(255,255,255,.6)}
+  .fname{font-size:13px;line-height:17px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fprice{font-size:13px;line-height:17px;color:var(--muted)}
   .fbar .btn{flex:none;padding:0 18px}
   .is-desktop .dock,.is-desktop .fbar{display:none}
   .is-mobile .cta-row .inline{visibility:hidden}
@@ -207,7 +220,7 @@
   /* ---------- Snackbar (gift-card motion from Magaz-Gift) ---------- */
   .snack{position:absolute;left:12px;right:12px;z-index:25;min-height:48px;padding:12px 16px;border-radius:16px;background:#3d3f43;display:flex;align-items:center;gap:10px;font-size:15px;line-height:19px;opacity:0;pointer-events:none;transform-origin:50% 100%}
   .snack .ok{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ok);display:grid;place-items:center}
-  .snack .go{margin-left:auto;font-weight:600;color:#fff;opacity:.9}
+  .snack .go{margin-left:auto;font-weight:600;color:var(--text);opacity:.9}
   .is-desktop .snack{left:auto;right:40px;width:360px;top:72px;transform-origin:50% 0}
 
   /* ---------- Fly to bag ---------- */
@@ -235,7 +248,7 @@
   .tgal{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:start}
   .tthumbs{position:sticky;top:84px;display:flex;flex-direction:column;gap:8px}
   .tthumb{width:72px;height:90px;border-radius:10px;overflow:hidden;opacity:.5;transition:opacity .2s;outline:2px solid transparent;outline-offset:-2px}
-  .tthumb.on{opacity:1;outline-color:#fff}
+  .tthumb.on{opacity:1;outline-color:var(--text)}
   .tthumb img{width:100%;height:100%;object-fit:cover}
   .tmain{position:relative;aspect-ratio:606/750;border-radius:24px;overflow:hidden;background:#2a2b2d;cursor:zoom-in}
   .tmain img{width:100%;height:100%;object-fit:cover}
@@ -269,9 +282,9 @@
   .is-mobile .lb-arr,.is-mobile .lb-thumbs{display:none}
   .lb-thumbs{position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:center;gap:8px;z-index:2}
   .lb-thumbs button{width:48px;height:60px;border-radius:8px;overflow:hidden;opacity:.45;outline:2px solid transparent;outline-offset:-2px;transition:opacity .2s}
-  .lb-thumbs button.on{opacity:1;outline-color:#fff}
+  .lb-thumbs button.on{opacity:1;outline-color:var(--text)}
   .lb-thumbs img{width:100%;height:100%;object-fit:cover}
-  .lb-tip{position:absolute;left:0;right:0;bottom:28px;text-align:center;font-size:13px;color:rgba(255,255,255,.5);z-index:2;transition:opacity .3s}
+  .lb-tip{position:absolute;left:0;right:0;bottom:28px;text-align:center;font-size:13px;color:var(--muted);z-index:2;transition:opacity .3s}
   .is-desktop .lb-tip{bottom:96px}
   .is-desktop .lb-slide img{cursor:zoom-in}
   .is-desktop .lb.zoomed .lb-slide img{cursor:zoom-out}
@@ -281,7 +294,7 @@
   .is-desktop .controls{left:50%;top:auto;bottom:16px;transform:translateX(-50%);flex-direction:row;padding:6px;border-radius:16px;background:rgba(10,10,11,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
   .switch{display:flex;padding:3px;border-radius:12px;background:#1d1e20;border:1px solid #2b2d30}
   .switch button{padding:7px 12px;border-radius:9px;font-size:13px;color:var(--muted);white-space:nowrap;transition:background .2s,color .2s}
-  .switch button.on{background:#3d3f43;color:#fff}
+  .switch button.on{background:#3d3f43;color:var(--text)}
   .is-desktop #zoom,.is-mobile #layout{display:none}
   .help{position:fixed;left:24px;bottom:24px;z-index:60;max-width:290px;font-size:13px;line-height:1.5;color:#777}
   .help b{color:#bbb;font-weight:600}
@@ -383,7 +396,7 @@
           <div class="price-row"><span class="price">8490 ₽</span><span class="stock" id="stock" hidden></span></div>
           <div class="salo">
             <div class="salo-row"><span class="price">7 490 ₽</span><span class="old">8 490 ₽</span><span class="salo-badge">Салоцена</span></div>
-            <div class="salo-info">По салоцене — 1 шт. каждого товара. Остальные штуки по полной цене, итоговую скидку посчитаем в багаже</div>
+            <div class="salo-info"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M6 18 18 6" stroke="#8a8f94" stroke-width="2" stroke-linecap="round"/><circle cx="7.5" cy="7.5" r="2.5" stroke="#8a8f94" stroke-width="2"/><circle cx="16.5" cy="16.5" r="2.5" stroke="#8a8f94" stroke-width="2"/></svg><span>По салоцене — 1 шт. каждого товара. Остальные штуки по полной цене, итоговую скидку посчитаем в багаже</span></div>
           </div>
         </div>
         <div class="soldout">
