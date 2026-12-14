@@ -74,21 +74,23 @@
   /* ---------- Product info ---------- */
   .body{padding:24px 16px 40px;display:flex;flex-direction:column;gap:24px}
   .name{font-size:23px;line-height:30px;font-weight:700}
-  .price-row{display:flex;align-items:center;gap:12px;margin-top:12px}
-  .price{font-family:"Onest",sans-serif;font-size:24px;line-height:28px;font-weight:700}
-  .stock{padding:3px 8px;border-radius:8px;background:rgba(250,116,45,.15);color:var(--accent);font-size:13px;line-height:17px;font-weight:600}
+  .price-row{display:flex;align-items:center;gap:8px;margin-top:12px}
+  .is-desktop .price-row{gap:12px}
+  .price{font-family:"Onest",sans-serif;font-size:23px;line-height:25px;font-weight:800}
+  .stock{height:20px;padding:0 6px;border-radius:8px;background:rgba(250,175,46,.12);color:#fbc971;font-size:13px;line-height:20px;font-weight:600}
+  .is-desktop .stock{height:22px;font-size:15px;line-height:22px}
 
   .group{display:flex;flex-direction:column;gap:12px}
-  .glabel{font-size:13px;line-height:17px;color:var(--muted)}
-  .glabel b{color:var(--text);font-weight:600;margin-left:6px}
-  .sizes{display:flex;gap:6px;flex-wrap:wrap}
-  .size{width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.28);font-size:11px;line-height:14px;font-weight:700;display:grid;place-items:center;transition:background .15s,color .15s,border-color .15s,transform .1s}
+  .glabel{font-size:13px;line-height:17px;color:rgba(255,255,255,.5)}
+  .glabel b{color:#fff;font-weight:600;margin-left:8px}
+  .sizes{display:flex;gap:4px;flex-wrap:wrap}
+  .size{width:44px;height:44px;border-radius:8px;border:1px solid #fff;font-size:11px;line-height:14px;font-weight:700;display:grid;place-items:center;transition:background .15s,color .15s,border-color .15s,transform .1s}
   .size:active{transform:scale(.94)}
   .size.on{background:#fff;color:#000;border-color:#fff}
-  .size.oos{color:rgba(255,255,255,.3);border-color:rgba(255,255,255,.14);cursor:not-allowed;
-    background:linear-gradient(to top right,transparent calc(50% - .75px),rgba(255,255,255,.22) calc(50% - .75px),rgba(255,255,255,.22) calc(50% + .75px),transparent calc(50% + .75px))}
+  .size.oos{color:#8a8f94;border-color:#8a8f94;cursor:not-allowed;
+    background:linear-gradient(to top right,transparent calc(50% - .5px),#8a8f94 calc(50% - .5px),#8a8f94 calc(50% + .5px),transparent calc(50% + .5px))}
   .guide{display:inline-flex;align-items:center;gap:6px;font-size:15px;line-height:19px;font-weight:700;align-self:flex-start}
-  .colors{display:flex;gap:14px}
+  .colors{display:flex;gap:14.7px}
   .sw{width:44px;height:44px;border-radius:50%;position:relative;transition:transform .1s}
   .sw::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent;transition:border-color .15s}
   .sw.on::after{border-color:#fff}
@@ -110,9 +112,9 @@
   .desc{font-size:17px;line-height:25px}
   .infos{display:flex;flex-direction:column;gap:8px}
   .info{background:var(--soft);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
-  .info-h{display:flex;align-items:center;gap:12px;font-size:15px;line-height:19px;font-weight:600}
-  .info-ic{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:16px}
-  .info p{font-size:15px;line-height:19px;color:rgba(238,239,239,.8)}
+  .info-h{display:flex;align-items:center;gap:8px;font-size:15px;line-height:19px;font-weight:600;color:#fff}
+  .info-ic{flex:none;width:24px;height:24px}
+  .info p{font-size:15px;line-height:22px;color:rgba(255,255,255,.8)}
 
   /* ---------- Recommendations ---------- */
   .recs{padding:16px 0 48px}
@@ -121,11 +123,11 @@
   .recs-h span{font-size:15px;font-weight:600;color:var(--muted)}
   .rec-list{display:flex;gap:8px;padding:0 16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
   .rec-list::-webkit-scrollbar{display:none}
-  .rec{flex:none;width:150px;scroll-snap-align:start}
-  .rec .rimg{aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#2a2b2d}
+  .rec{flex:none;width:164px;scroll-snap-align:start}
+  .rec .rimg{aspect-ratio:164/205;border-radius:16px;overflow:hidden;background:#2a2b2d}
   .rec .rimg img{width:100%;height:100%;object-fit:cover}
-  .rec-n{margin-top:8px;font-size:13px;line-height:17px;font-weight:600}
-  .rec-p{font-size:13px;line-height:17px;color:var(--muted)}
+  .rec-n{margin-top:8px;color:#fff;font-size:13px;line-height:17px;font-weight:600}
+  .rec-p{font-size:13px;line-height:17px;color:rgba(255,255,255,.6)}
 
   .footer{padding:40px 16px 120px;display:flex;flex-direction:column;align-items:center;gap:14px;font-size:13px;color:var(--muted);border-top:1px solid rgba(255,255,255,.06)}
   .footer a{color:var(--text);text-decoration:none}
@@ -162,7 +164,7 @@
   .is-desktop .dmain{display:grid;grid-template-columns:690px 470px;gap:40px;max-width:1280px;margin:0 auto;padding:12px 40px 80px;align-items:start}
   .col{position:sticky;top:var(--stick,84px);display:flex;flex-direction:column;gap:24px;transition:top .2s}
   .is-desktop .name{font-family:"Onest",sans-serif;font-size:34px;line-height:37px;font-weight:800}
-  .is-desktop .price{font-size:26px;line-height:31px}
+  .is-desktop .price{font-size:23px;line-height:25px}
   .is-desktop .desc{font-size:15px;line-height:21px}
   .dgal{display:flex;flex-direction:column;gap:12px}
   .dgal .ph{border-radius:16px;overflow:hidden;background:#2a2b2d;cursor:zoom-in;position:relative}
@@ -188,6 +190,7 @@
   .is-desktop .recs-h h2{font-size:34px;line-height:37px;font-family:"Onest",sans-serif;font-weight:800}
   .is-desktop .rec-list{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:0;overflow:visible}
   .is-desktop .rec{width:auto}
+  .is-desktop .rec .rimg{aspect-ratio:3/4}
   .is-desktop .rec-n,.is-desktop .rec-p{font-size:15px;line-height:19px}
   .is-desktop .footer{flex-direction:row;justify-content:space-between;max-width:1280px;margin:0 auto;padding:40px;border:0}
   .is-desktop .footer .links{flex-direction:row;gap:32px}
@@ -328,9 +331,9 @@
         </div>
         <p class="desc">В такой футболке смм-щик авиасейлс сделал предложение своей жене. Её дизайн родился в момент, когда кот Рамзан остался один на весь день и разнёс всю девелоперскую.</p>
         <div class="infos">
-          <div class="info"><div class="info-h"><span class="info-ic">🧺</span>Состав и уход</div>
+          <div class="info"><div class="info-h"><svg class="info-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h16l-1.3 8.1A2 2 0 0 1 16.7 19.3H7.3a2 2 0 0 1-2-1.7L4 9.5Z" fill="#8a8f94"/><path d="M8 9.5c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="#8a8f94" stroke-width="1.5" fill="none"/><path d="M8.5 13.5c1.2.9 2.3.9 3.5 0s2.3-.9 3.5 0" stroke="#4b4b4b" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>Состав и уход</div>
             <p>100% нежнейший хлопок. Не отбеливать и не сушить в сушилке, стирать при 30°, утюжить на деликатном режиме.</p></div>
-          <div class="info"><div class="info-h"><span class="info-ic">📦</span>Доставка и возврат</div>
+          <div class="info"><div class="info-h"><svg class="info-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#8a8f94" d="M7.5 17a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm9 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM13 7.25h2.65c1.12 0 2.13.68 2.55 1.73l1.22 3.05c.94.17 1.65.99 1.65 1.97v3.97h-1.62a3 3 0 0 0-5.9.01l-3.1.01a3 3 0 0 0-5.91.01L3 18V7a2 2 0 0 1 2-2h8v2.25ZM13 12h4.79l-.99-2.46a1.25 1.25 0 0 0-1.16-.79H13V12Z"/></svg>Доставка и возврат</div>
             <p>Доставка быстрая, возврат как пойдёт.</p></div>
         </div>
       </div>
@@ -386,6 +389,7 @@ const RECS = [['Худи с карманами','8490 ₽',1],['Футболка
 
 /* Motion — reused from Magaz-Gift (gift card appearance) */
 const DURATION = 600, HIDE_DURATION = 300;
+const FLY_DURATION = 1400;   // fly-to-bag, slowed down
 const EASE = 'cubic-bezier(.22,.8,.24,1)';
 const HIDE_EASE = 'cubic-bezier(.4,0,.6,1)';
 const GIFT_HIDDEN = {opacity: 0, transform: 'translateY(16px) scale(.6)'};
@@ -452,7 +456,7 @@ function ctaLabel() {
   if (!state.size && !state.color) return 'Выбери размер и цвет';
   if (!state.size) return 'Выбери размер';
   if (!state.color) return 'Выбери цвет';
-  return state.added ? '✓ В багаже — оформить' : 'В багаж · 8490 ₽';
+  return 'В багаж · 8490 ₽';
 }
 function syncPickers() {
   [...$sizes.children].forEach(b => b.classList.toggle('on', b.textContent === state.size));
@@ -466,8 +470,8 @@ function syncCta() {
   const ready = state.size && state.color;
   document.querySelectorAll('[data-cta]').forEach(b => {
     if (state.busy) { b.innerHTML = '<span class="spinner"></span>'; return; }
-    b.classList.toggle('off', !ready); b.classList.toggle('done', !!(ready && state.added));
-    b.textContent = b.hasAttribute('data-short') ? (ready ? (state.added ? '✓ В багаже' : 'В багаж') : 'Выбрать') : ctaLabel();
+    b.classList.toggle('off', !ready);
+    b.textContent = b.hasAttribute('data-short') ? (ready ? 'В багаж' : 'Выбрать') : ctaLabel();
   });
 }
 
@@ -589,7 +593,6 @@ $('snackGo').addEventListener('click', openCart);
 function onCta(btn) {
   if (state.busy) return;
   if (!state.size || !state.color) return nudge();
-  if (state.added) return openCart();
   state.busy = true; syncCta();
   setTimeout(() => { state.busy = false; state.added = true; syncCta(); flyToBag(btn); }, 380);
 }
@@ -620,13 +623,13 @@ function flyToBag(btn) {
     const pop = Math.min(1, o / .14), s = o < .14 ? .4 + .7 * pop : 1.1 - .85 * t;
     frames.push({offset: o, transform: `translate(${x}px,${y}px) scale(${s}) rotate(${-12 * t}deg)`, opacity: o < .14 ? pop : (t > .92 ? 1 - (t - .92) / .08 : 1)});
   }
-  const a = fly.animate(frames, {duration: 820, easing: 'linear', fill: 'forwards'});
+  const a = fly.animate(frames, {duration: FLY_DURATION, easing: 'linear', fill: 'forwards'});
   a.onfinish = () => { fly.remove(); landInBag(); };
 }
 function landInBag() {
   const $badge = $('badge'); state.inBag++;
   $badge.textContent = state.inBag; bump($('bag'));
-  if (state.inBag === 1) $badge.animate([GIFT_HIDDEN, GIFT_SHOWN], {duration: DURATION, easing: EASE, fill: 'forwards'});
+  if (state.inBag === 1) $badge.animate([GIFT_HIDDEN, GIFT_SHOWN], {duration: DURATION * 1.3, easing: EASE, fill: 'forwards'});
   else bump($badge);
   if (navigator.vibrate) navigator.vibrate(12);
   showSnack('Добавили в багаж', true);
@@ -646,7 +649,7 @@ function showSnack(text, go) {
   $('snackText').textContent = text; $('snackGo').style.display = go ? '' : 'none';
   placeSnack(); clearTimeout(snackTimer); if (snackAnim) snackAnim.cancel();
   $snack.style.pointerEvents = 'auto';
-  snackAnim = $snack.animate([GIFT_HIDDEN, GIFT_SHOWN], {duration: DURATION, easing: EASE, fill: 'forwards'});
+  snackAnim = $snack.animate([GIFT_HIDDEN, GIFT_SHOWN], {duration: DURATION * 1.3, easing: EASE, fill: 'forwards'});
   snackTimer = setTimeout(() => {
     snackAnim = $snack.animate([GIFT_SHOWN, GIFT_HIDDEN], {duration: HIDE_DURATION, easing: HIDE_EASE, fill: 'forwards'});
     $snack.style.pointerEvents = 'none';
