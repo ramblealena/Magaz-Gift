@@ -17,8 +17,9 @@
     --ok:#46be5f;
     --ease:cubic-bezier(.22,.8,.24,1);
     --head-h:44px;
-    /* Brand titles: Stapel (used if installed on the device), Onest as the web fallback */
-    --brand:"Stapel","Stapel Bold","Onest",sans-serif;
+    /* Brand titles. In the Figma mockups the price, the desktop product name and «Популярный шмот» use Stapel.
+       Stapel is a paid corporate font: its files cannot go into this public repo, so the prototype uses Onest instead. */
+    --brand:"Onest",sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
@@ -78,7 +79,7 @@
   .name{font-size:23px;line-height:30px;font-weight:700}
   .price-row{display:flex;align-items:center;gap:8px;margin-top:12px}
   .is-desktop .price-row{gap:12px}
-  .price{font-family:var(--brand);font-size:23px;line-height:25px;font-weight:700}
+  .price{font-family:var(--brand);font-size:23px;line-height:25px;font-weight:800}
   .stock{height:20px;padding:0 6px;border-radius:8px;background:rgba(250,175,46,.12);color:#fbc971;font-size:13px;line-height:20px;font-weight:600}
   .is-desktop .stock{height:22px;font-size:15px;line-height:22px}
 
@@ -119,7 +120,7 @@
   /* ---------- Recommendations ---------- */
   .recs{padding:16px 0 48px}
   .recs-h{display:flex;align-items:center;justify-content:space-between;padding:0 16px;margin-bottom:16px}
-  .recs-h h2{font-family:var(--brand);font-size:26px;line-height:29px;font-weight:700}
+  .recs-h h2{font-family:var(--brand);font-size:26px;line-height:29px;font-weight:800}
   .recs-h span{font-size:15px;font-weight:600;color:var(--muted)}
   .rec-list{display:flex;gap:8px;padding:0 16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
   .rec-list::-webkit-scrollbar{display:none}
@@ -166,7 +167,7 @@
   .is-mobile .desk-only{display:none}
   .is-desktop .dmain{display:grid;grid-template-columns:690px 470px;gap:40px;max-width:1280px;margin:0 auto;padding:12px 40px 80px;align-items:start}
   .col{position:sticky;top:var(--stick,84px);display:flex;flex-direction:column;gap:24px;transition:top .2s}
-  .is-desktop .name{font-family:var(--brand);font-size:34px;line-height:37px;font-weight:700}
+  .is-desktop .name{font-family:var(--brand);font-size:34px;line-height:37px;font-weight:800}
   .is-desktop .price{font-size:23px;line-height:25px}
   .is-desktop .desc{font-size:15px;line-height:21px}
   .dgal{display:flex;flex-direction:column;gap:12px}
@@ -235,7 +236,13 @@
   .reset{margin-top:8px;color:#bbb;text-decoration:underline;text-underline-offset:3px}
   .is-desktop .help{display:none}
   @media (max-width:900px){.help,.controls{display:none}}
-  .lb-open .controls,.lb-open .help{opacity:0;pointer-events:none}
+  .fontnote{position:fixed;right:24px;bottom:24px;z-index:60;max-width:280px;padding:12px 14px;border-radius:12px;background:#1d1e20;border:1px solid #2b2d30;font-size:12px;line-height:1.5;color:#8a8f94;transition:opacity .2s}
+  .fontnote b{color:#bbb;font-weight:600}
+  .fontnote button{display:block;margin-top:6px;color:#bbb;text-decoration:underline;text-underline-offset:3px;font-size:12px}
+  .fontnote.gone{display:none}
+  .is-desktop .fontnote{bottom:80px}
+  @media (max-width:900px){.fontnote{display:none}}
+  .lb-open .controls,.lb-open .help,.lb-open .fontnote{opacity:0;pointer-events:none}
   .controls,.help{transition:opacity .2s}
 </style>
 </head>
@@ -266,6 +273,8 @@
   </ul>
   <button class="reset" type="button" id="reset">Сбросить</button>
 </div>
+
+<div class="fontnote"><b>Про шрифт.</b> В макетах цена, название товара на десктопе и «Популярный шмот» набраны Stapel. В прототипе вместо него Onest: Stapel — платный корпоративный шрифт, и его файлы нельзя класть в публичный репозиторий. <button type="button" id="fontOk">Понятно</button></div>
 
 <div class="stage">
  <div class="device" id="device">
@@ -593,6 +602,7 @@ const CART = location.hostname.endsWith('github.io') || location.protocol === 'f
 const openCart = () => CART ? (location.href = CART) : showSnack('Тут откроется багаж', false);
 $('snackGo').addEventListener('click', openCart);
 $('toHome').addEventListener('click', () => showSnack('Тут откроется главная', false));
+$('fontOk').addEventListener('click', () => document.querySelector('.fontnote').classList.add('gone'));
 
 function onCta(btn) {
   if (state.busy) return;
