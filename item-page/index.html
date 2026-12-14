@@ -111,6 +111,57 @@
   @keyframes spin{to{transform:rotate(360deg)}}
 
   .desc{font-size:17px;line-height:25px}
+  /* model params + article */
+  .model{display:flex;flex-direction:column;gap:8px}
+  .model p{font-size:15px;line-height:22px;color:rgba(255,255,255,.8)}
+  .article{display:flex;align-items:center;gap:6px;font-size:13px;line-height:17px;color:rgba(255,255,255,.5)}
+  .article b{font-weight:400;color:rgba(255,255,255,.8)}
+  .article button{width:20px;height:20px;display:grid;place-items:center}
+  /* docs accordion */
+  .docs{background:var(--soft);border-radius:20px;padding:16px}
+  .docs-h{width:100%;display:flex;align-items:center;gap:8px;font-size:15px;line-height:19px;font-weight:600;color:#fff;text-align:left}
+  .docs-h span{flex:1}
+  .docs-h .chev{transition:transform .25s var(--ease)}
+  .docs.open .docs-h .chev{transform:rotate(180deg)}
+  .docs-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s var(--ease)}
+  .docs.open .docs-b{grid-template-rows:1fr}
+  .docs-b>div{overflow:hidden}
+  .docs-b p{padding-top:12px;font-size:15px;line-height:22px;color:rgba(255,255,255,.8)}
+  .docs-b a{display:inline-block;margin-top:8px;font-size:15px;font-weight:600;color:#3d8dff;text-decoration:none}
+  /* variant availability */
+  .size.na{color:#8a8f94;border-color:#8a8f94;cursor:not-allowed;
+    background:linear-gradient(to top right,transparent calc(50% - .5px),#8a8f94 calc(50% - .5px),#8a8f94 calc(50% + .5px),transparent calc(50% + .5px))}
+  .sw.na::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:#8a8f94;transform:rotate(45deg)}
+  .sizes-wrap{position:relative}
+  .tip{position:absolute;left:0;bottom:calc(100% + 8px);z-index:5;max-width:280px;padding:8px 12px;border-radius:12px;background:#0c73fe;color:#fff;font-size:13px;line-height:17px;font-weight:600;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .25s var(--ease)}
+  .tip.on{opacity:1;transform:none}
+  .tip::after{content:"";position:absolute;left:var(--arrow,20px);top:100%;border:6px solid transparent;border-top-color:#0c73fe}
+  /* quantity stepper */
+  .stepper{flex:none;display:flex;align-items:center;height:48px;border-radius:16px;background:var(--comp2)}
+  .stepper button{width:44px;height:48px;font-size:20px;font-weight:600;display:grid;place-items:center}
+  .stepper button:disabled{opacity:.3;cursor:not-allowed}
+  .stepper b{min-width:32px;text-align:center;font-size:17px;font-weight:600}
+  .cta-help{font-size:13px;line-height:17px;color:rgba(255,255,255,.5);margin-top:-16px}
+  .cta-help:empty{display:none}
+  /* salokot price */
+  .salo-row{display:flex;align-items:center;gap:8px;margin-top:12px}
+  .old{font-size:15px;line-height:19px;color:rgba(255,255,255,.5);text-decoration:line-through}
+  .salo-badge{height:20px;padding:0 6px;border-radius:8px;background:rgba(12,115,254,.16);color:#78b2ff;font-size:13px;line-height:20px;font-weight:600}
+  .salo-info{margin-top:12px;padding:12px;border-radius:16px;background:rgba(12,115,254,.12);font-size:13px;line-height:17px;color:rgba(255,255,255,.85)}
+  .is-salo .price-row,.salo{display:none}
+  .is-salo .salo{display:block}
+  /* sold out */
+  .soldout{display:none;flex-direction:column;gap:16px}
+  .is-sold .soldout{display:flex}
+  .is-sold #pickers,.is-sold #ctaSlot,.is-sold #ctaHelp,.is-sold .stock,.is-sold .dock,.is-sold .fbar{display:none!important}
+  .so-badge{align-self:flex-start;height:24px;padding:0 8px;border-radius:8px;background:var(--comp2);font-size:15px;line-height:24px;font-weight:600}
+  .soldout p{font-size:15px;line-height:22px;color:rgba(255,255,255,.8)}
+  .sub{padding:20px;border-radius:24px;background:#0c73fe;display:flex;flex-direction:column;gap:12px}
+  .sub h3{font-family:var(--brand);font-size:23px;line-height:25px;font-weight:800;text-align:center}
+  .sub input{height:48px;border-radius:14px;border:0;padding:0 16px;font:inherit;font-size:16px;background:rgba(255,255,255,.22);color:#fff}
+  .sub input::placeholder{color:rgba(255,255,255,.7)}
+  .sub button{height:48px;border-radius:16px;background:#fff;color:#0c73fe;font-size:17px;font-weight:600}
+  .sub small{font-size:11px;line-height:14px;text-align:center;color:rgba(255,255,255,.75)}
   .infos{display:flex;flex-direction:column;gap:8px}
   .info{background:var(--soft);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
   .info-h{display:flex;align-items:center;gap:8px;font-size:15px;line-height:19px;font-weight:600;color:#fff}
@@ -229,7 +280,7 @@
   .controls{position:fixed;top:16px;left:16px;z-index:60;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
   .is-desktop .controls{left:50%;top:auto;bottom:16px;transform:translateX(-50%);flex-direction:row;padding:6px;border-radius:16px;background:rgba(10,10,11,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
   .switch{display:flex;padding:3px;border-radius:12px;background:#1d1e20;border:1px solid #2b2d30}
-  .switch button{padding:7px 14px;border-radius:9px;font-size:13px;color:var(--muted);transition:background .2s,color .2s}
+  .switch button{padding:7px 12px;border-radius:9px;font-size:13px;color:var(--muted);white-space:nowrap;transition:background .2s,color .2s}
   .switch button.on{background:#3d3f43;color:#fff}
   .is-desktop #zoom,.is-mobile #layout{display:none}
   .help{position:fixed;left:24px;bottom:24px;z-index:60;max-width:290px;font-size:13px;line-height:1.5;color:#777}
@@ -259,6 +310,11 @@
     <button type="button" data-zoom="fit">По высоте экрана</button>
     <button type="button" data-zoom="full">100%</button>
   </div>
+  <div class="switch" id="scenario">
+    <button type="button" data-sc="regular">Обычный</button>
+    <button type="button" data-sc="salo">Салокот</button>
+    <button type="button" data-sc="sold">Раскупили</button>
+  </div>
   <div class="switch" id="layout">
     <button type="button" data-layout="feed">Галерея: лента</button>
     <button type="button" data-layout="thumbs">Галерея: превью</button>
@@ -272,6 +328,9 @@
     <li>Тап по фото — просмотр, двойной клик/тап или щипок — зум, свайп вниз — закрыть</li>
     <li>Скроллить и смотреть за кнопкой: она плавает, встаёт на место и снова всплывает с мини-превью</li>
     <li>Нажать серую кнопку, потом выбрать размер и цвет и положить в багаж</li>
+    <li>Выбрать чёрный — часть размеров закончилась. Выбрать M в синем… нет, M нет нигде; выбрать L, потом белый — размер сбросится с подсказкой</li>
+    <li>После добавления менять количество: до 10 шт. или до остатка</li>
+    <li>Переключатель вверху: обычный покупатель, салокот, «Раскупили»</li>
   </ul>
   <button class="reset" type="button" id="reset">Сбросить</button>
 </div>
@@ -321,12 +380,21 @@
       <div id="infoBlock">
         <div>
           <h1 class="name">Унисекс сорочка горловая хлопок бумага короткое лево длинное право не брак</h1>
-          <div class="price-row"><span class="price">8490 ₽</span><span class="stock">Осталось 3 шт</span></div>
+          <div class="price-row"><span class="price">8490 ₽</span><span class="stock" id="stock" hidden></span></div>
+          <div class="salo">
+            <div class="salo-row"><span class="price">7 490 ₽</span><span class="old">8 490 ₽</span><span class="salo-badge">Салоцена</span></div>
+            <div class="salo-info">По салоцене — 1 шт. каждого товара. Остальные штуки по полной цене, итоговую скидку посчитаем в багаже</div>
+          </div>
+        </div>
+        <div class="soldout">
+          <span class="so-badge">Раскупили</span>
+          <p>Все размеры и цвета закончились. Подпишись на рассылку магазина — напишем, когда появятся новинки и допоставки</p>
+          <form class="sub" id="subForm"><h3>Новости магазина мерча Авиасейлс</h3><input type="email" placeholder="superkot@mail.ru" aria-label="Почта"><button type="submit">Хочу</button><small>Соглашаюсь получать рекламу, нескучные письма и подборки билетов</small></form>
         </div>
         <div class="pickers" id="pickers" style="display:flex;flex-direction:column;gap:20px">
           <div class="group" id="gSize">
             <div class="glabel">Размер</div>
-            <div class="sizes" id="sizes"></div>
+            <div class="sizes-wrap"><div class="tip" id="tip"></div><div class="sizes" id="sizes"></div></div>
             <button class="guide" type="button">Как не прогадать с размером
               <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
@@ -335,18 +403,20 @@
             <div class="colors" id="colors"></div>
           </div>
         </div>
-        <div class="cta-row" id="ctaSlot">
-          <button class="btn off inline" type="button" data-cta>Выбери размер и цвет</button>
-          <button class="sq inline" type="button" data-share aria-label="Поделиться">
-            <svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-        </div>
+        <div class="cta-row" id="ctaSlot"></div>
+        <div class="cta-help" id="ctaHelp"></div>
         <p class="desc">В такой футболке смм-щик авиасейлс сделал предложение своей жене. Её дизайн родился в момент, когда кот Рамзан остался один на весь день и разнёс всю девелоперскую.</p>
+        <div class="model">
+          <p>На модели размер S. Рост 170 см, обхват груди 84 см, талии 64 см, бёдер 92 см</p>
+          <div class="article">Артикул <b id="sku">TSHIRT-K</b><button type="button" id="copySku" aria-label="Скопировать артикул"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="8.5" height="8.5" rx="2" stroke="#8A8F94" stroke-width="1.5"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H10" stroke="#8A8F94" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
+        </div>
         <div class="infos">
           <div class="info"><div class="info-h"><svg class="info-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h16l-1.3 8.1A2 2 0 0 1 16.7 19.3H7.3a2 2 0 0 1-2-1.7L4 9.5Z" fill="#8a8f94"/><path d="M8 9.5c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="#8a8f94" stroke-width="1.5" fill="none"/><path d="M8.5 13.5c1.2.9 2.3.9 3.5 0s2.3-.9 3.5 0" stroke="#4b4b4b" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>Состав и уход</div>
             <p>100% нежнейший хлопок. Не отбеливать и не сушить в сушилке, стирать при 30°, утюжить на деликатном режиме.</p></div>
           <div class="info"><div class="info-h"><svg class="info-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#8a8f94" d="M7.5 17a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm9 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM13 7.25h2.65c1.12 0 2.13.68 2.55 1.73l1.22 3.05c.94.17 1.65.99 1.65 1.97v3.97h-1.62a3 3 0 0 0-5.9.01l-3.1.01a3 3 0 0 0-5.91.01L3 18V7a2 2 0 0 1 2-2h8v2.25ZM13 12h4.79l-.99-2.46a1.25 1.25 0 0 0-1.16-.79H13V12Z"/></svg>Доставка и возврат</div>
             <p>Доставка быстрая, возврат как пойдёт.</p></div>
+          <div class="docs" id="docs"><button class="docs-h" type="button" id="docsH" aria-expanded="false"><svg class="info-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" fill="#8A8F94"/><path d="M14 3v5h5" fill="#5a5e63"/><path d="M8.5 13h7M8.5 16.5h5" stroke="#1d1e20" stroke-width="1.5" stroke-linecap="round"/></svg><span>Документы о соответствии</span><svg class="chev" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="m7 10 5 5 5-5" stroke="#8A8F94" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="docs-b"><div><p>Декларация о соответствии ЕАЭС N RU Д-RU.РА01.В.12345/26</p><a href="https://pub.fsa.gov.ru/" target="_blank" rel="noopener">Запись в реестре Росаккредитации ↗</a></div></div></div>
         </div>
       </div>
     </div>
@@ -364,17 +434,12 @@
   </div>
 
   <!-- floating CTA, docks into its slot (mobile) -->
-  <div class="dock" id="dock">
-    <button class="btn off" type="button" data-cta>Выбери размер и цвет</button>
-    <button class="sq" type="button" data-share aria-label="Поделиться">
-      <svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
-  </div>
+  <div class="dock" id="dock"></div>
   <!-- floating preview bar (after CTA scrolled above) -->
   <div class="fbar" id="fbar">
     <img class="fthumb" src="assets/p0.jpg" alt="">
     <div class="finfo"><div class="fname">Унисекс сорочка горловая хлопок бумага короткое лево длинное право не брак</div><div class="fprice" id="fprice">8490 ₽</div></div>
-    <button class="btn off" type="button" data-cta data-short>Выбрать</button>
+    <button class="btn off" type="button" id="fbarBtn">Выбрать</button>
   </div>
 
   <div class="snack" id="snack" role="status"><span class="ok"><svg width="12" height="12" viewBox="0 0 12 12"><path d="m2.5 6.2 2.3 2.3 4.7-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="snackText">Добавили в багаж</span><button class="go" type="button" id="snackGo">В багаж</button></div>
@@ -396,8 +461,17 @@
 <script>
 /* ================= Data ================= */
 const PHOTOS = Array.from({length: 9}, (_, i) => `assets/p${i}.jpg`);
-const SIZES = [['XS',1],['S',1],['M',0],['L',1],['XL',1],['XXL',1]];
-const COLORS = [['Синий','#0c73fe'],['Чёрный','#000000'],['Белый','#ffffff'],['Серый','#848f9d']];
+const SIZES = ['XS','S','M','L','XL','XXL'];
+const COLORS = [['Синий','#0c73fe','BLUE','синем'],['Чёрный','#000000','BLACK','чёрном'],['Белый','#ffffff','WHITE','белом'],['Серый','#848f9d','GREY','сером']];
+/* Stock per variant (colour + size) — demo numbers. M is out everywhere, black has no S/L, white has no L/XXL */
+const STOCK = {
+  'Синий':  {XS:3, S:5, M:0, L:14, XL:2, XXL:6},
+  'Чёрный': {XS:2, S:0, M:0, L:0,  XL:3, XXL:1},
+  'Белый':  {XS:1, S:2, M:0, L:0,  XL:2, XXL:0},
+  'Серый':  {XS:0, S:1, M:0, L:2,  XL:0, XXL:1},
+};
+const MAX_PER_VARIANT = 10;   // TZ: no more than 10 of one variant per order
+const stockOf = (c, sz) => (STOCK[c] || {})[sz] || 0;
 /* Recommendations — names and prices from «Товарная таблица» (Google Sheets, sheet «Общая по товарам»).
    The T-shirt is this page's item, so it is not repeated. img: put the photo into assets/recs/ and set its path. */
 const RECS = [
@@ -419,7 +493,7 @@ const GIFT_SHOWN  = {opacity: 1, transform: 'translateY(0px) scale(1)'};
 
 const $ = id => document.getElementById(id);
 const $app = $('app'), $device = $('device');
-const state = {size: null, color: null, inBag: 0, added: false, busy: false, layout: 'feed', tIndex: 0, showAll: false};
+const state = {size: null, color: null, cart: {}, busy: false, layout: 'feed', tIndex: 0, showAll: false, scenario: 'regular'};
 const isDesk = () => document.body.classList.contains('is-desktop');
 const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
 const ease = t => { // cubic-bezier(.22,.8,.24,1) approximation for baked keyframes
@@ -466,13 +540,39 @@ $gal.addEventListener('scroll', () => {
 }, {passive: true});
 renderDots(0);
 
-/* sizes & colors */
-const $sizes = $('sizes'), $colors = $('colors');
-SIZES.forEach(([s, ok]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'size' + (ok ? '' : ' oos'); b.textContent = s;
-  if (ok) b.addEventListener('click', () => { state.size = s; state.added = false; syncPickers(); }); else b.disabled = true; $sizes.appendChild(b); });
+/* ================= Variants: size × colour with their own stock ================= */
+const $sizes = $('sizes'), $colors = $('colors'), $vtip = $('tip');
+const $dock = $('dock'), $fbar = $('fbar'), $slot = $('ctaSlot');
+SIZES.forEach(sz => { const b = document.createElement('button'); b.type = 'button'; b.className = 'size'; b.textContent = sz; b.dataset.size = sz;
+  b.addEventListener('click', () => { if (b.classList.contains('na')) return; state.size = sz; syncPickers(); }); $sizes.appendChild(b); });
 COLORS.forEach(([n, c]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.background = c; b.title = n;
   if (c === '#000000') b.style.boxShadow = 'inset 0 0 0 1px rgba(255,255,255,.18)';
-  b.addEventListener('click', () => { state.color = n; state.added = false; syncPickers(); }); $colors.appendChild(b); });
+  b.addEventListener('click', () => pickColor(n)); $colors.appendChild(b); });
+const colorMeta = n => COLORS.find(c => c[0] === n);
+const sizeAvail = sz => state.color ? stockOf(state.color, sz) > 0 : COLORS.some(([c]) => stockOf(c, sz) > 0);
+const colorHasAny = c => SIZES.some(sz => stockOf(c, sz) > 0);
+const colorAvail = c => state.size ? stockOf(c, state.size) > 0 : colorHasAny(c);
+/* switching colour: if the chosen size is not available in it — keep the colour, drop the size, explain with a tooltip */
+function pickColor(n) {
+  if (!colorHasAny(n)) return;
+  state.color = n;
+  if (state.size && stockOf(n, state.size) === 0) {
+    const was = state.size; state.size = null;
+    showTip(`${was} в ${colorMeta(n)[3]} закончился — выбери другой`, $sizes.querySelector(`[data-size="${was}"]`));
+  }
+  syncPickers();
+}
+let tipTimer = 0;
+function showTip(text, anchor) {
+  $vtip.textContent = text; const left = Math.max(0, Math.min(anchor.offsetLeft - 12, $sizes.offsetWidth - 260));
+  $vtip.style.left = left + 'px'; $vtip.style.setProperty('--arrow', (anchor.offsetLeft - left + anchor.offsetWidth / 2 - 6) + 'px');
+  $vtip.classList.add('on'); clearTimeout(tipTimer); tipTimer = setTimeout(() => $vtip.classList.remove('on'), 3000);
+}
+const ready = () => !!(state.size && state.color);
+const vkey = () => state.color + '|' + state.size;
+const qty = () => ready() ? (state.cart[vkey()] || 0) : 0;
+const maxQty = () => Math.min(stockOf(state.color, state.size), MAX_PER_VARIANT);
+const total = () => Object.values(state.cart).reduce((a, b) => a + b, 0);
 
 function ctaLabel() {
   if (!state.size && !state.color) return 'Выбери размер и цвет';
@@ -481,21 +581,32 @@ function ctaLabel() {
   return 'Добавить в багаж';
 }
 function syncPickers() {
-  [...$sizes.children].forEach(b => b.classList.toggle('on', b.textContent === state.size));
-  [...$colors.children].forEach(b => b.classList.toggle('on', b.title === state.color));
+  [...$sizes.children].forEach(b => { b.classList.toggle('on', b.dataset.size === state.size); b.classList.toggle('na', !sizeAvail(b.dataset.size)); });
+  [...$colors.children].forEach(b => { b.classList.toggle('on', b.title === state.color); b.classList.toggle('na', !colorAvail(b.title)); b.disabled = !colorHasAny(b.title); });
   const params = [state.size, state.color && state.color.toLowerCase()].filter(Boolean).join(', ');
-  $('fprice').textContent = '8490 ₽' + (params ? ' · ' + params : '');
+  $('fprice').textContent = (state.scenario === 'salo' ? '7 490 ₽' : '8490 ₽') + (params ? ' · ' + params : '');
+  $('sku').textContent = 'TSHIRT-K' + (state.color ? '-' + colorMeta(state.color)[2] : '') + (state.size ? '-' + state.size : '');
+  const left = ready() ? stockOf(state.color, state.size) : 0, $st = $('stock');
+  $st.hidden = !(ready() && left <= 3); $st.textContent = `Осталось ${left} шт`;
   if (state.size) $('gSize').classList.remove('need');
   if (state.color) $('gColor').classList.remove('need');
   syncCta();
 }
+const SHARE = '<button class="sq" type="button" data-share aria-label="Поделиться"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+/* CTA: button before adding; after adding — quantity stepper + «Перейти в багаж» */
 function syncCta() {
-  const ready = state.size && state.color;
-  document.querySelectorAll('[data-cta]').forEach(b => {
-    if (state.busy) { b.innerHTML = '<span class="spinner"></span>'; return; }
-    b.classList.toggle('off', !ready);
-    b.textContent = b.hasAttribute('data-short') ? (ready ? 'В багаж' : 'Выбрать') : ctaLabel();
-  });
+  const q = qty();
+  const main = q > 0
+    ? `<div class="stepper"><button type="button" data-minus aria-label="Меньше">−</button><b>${q}</b><button type="button" data-plus aria-label="Больше" ${q >= maxQty() ? 'disabled' : ''}>+</button></div><button class="btn done" type="button" data-go>Перейти в багаж</button>`
+    : `<button class="btn ${ready() ? '' : 'off'}" type="button" data-cta>${state.busy ? '<span class="spinner"></span>' : ctaLabel()}</button>`;
+  $slot.innerHTML = main + SHARE; [...$slot.children].forEach(c => c.classList.add('inline'));
+  $dock.innerHTML = main + SHARE;
+  const fb = $('fbarBtn'); fb.classList.toggle('off', !ready());
+  fb.innerHTML = state.busy ? '<span class="spinner"></span>' : !ready() ? 'Выбрать' : q > 0 ? `В багаже · ${q}` : 'В багаж';
+  const help = [];
+  if (q > 0 && q >= maxQty()) help.push(maxQty() < MAX_PER_VARIANT ? 'Больше нет в наличии' : 'Больше нельзя — максимум 10 шт. одного варианта в заказе');
+  if (q > 1 && state.scenario === 'salo') help.push('1 шт. по салоцене, остальные — по полной цене');
+  $('ctaHelp').textContent = help.join(' · ');
 }
 
 /* recs */
@@ -559,6 +670,14 @@ document.querySelectorAll('#switch button').forEach(b => b.addEventListener('cli
 document.querySelectorAll('#layout button').forEach(b => b.addEventListener('click', () => { state.layout = b.dataset.layout;
   document.querySelectorAll('#layout button').forEach(x => x.classList.toggle('on', x === b)); renderDesk(); }));
 document.querySelector('#layout button').classList.add('on');
+function setScenario(sc) {
+  state.scenario = sc;
+  document.body.classList.toggle('is-salo', sc === 'salo');
+  document.body.classList.toggle('is-sold', sc === 'sold');
+  document.querySelectorAll('#scenario button').forEach(b => b.classList.toggle('on', b.dataset.sc === sc));
+  syncPickers(); requestAnimationFrame(() => { updateStick(); onScroll(true); });
+}
+document.querySelectorAll('#scenario button').forEach(b => b.addEventListener('click', () => setScenario(b.dataset.sc)));
 
 let zoomMode = 'fit';
 function applyZoom() {
@@ -575,7 +694,7 @@ document.querySelectorAll('#zoom button').forEach(b => b.addEventListener('click
 window.addEventListener('resize', () => { applyZoom(); updateStick(); onScroll(true); });
 
 /* ================= Floating CTA: float → dock → preview bar ================= */
-const $dock = $('dock'), $fbar = $('fbar'), $slot = $('ctaSlot'), $footer = $('footer'), $snack = $('snack');
+const $footer = $('footer'), $snack = $('snack');
 const BAR_H = 60, PAD = 6;
 let barState = '', fbarAnim = null;
 function restTop() { return $device.offsetHeight - BAR_H - 10; }
@@ -608,8 +727,19 @@ $app.addEventListener('scroll', () => onScroll(false), {passive: true});
 new ResizeObserver(() => { onScroll(false); updateStick(); }).observe($('infoBlock'));
 
 /* ================= CTA actions ================= */
-document.querySelectorAll('[data-cta]').forEach(b => b.addEventListener('click', () => onCta(b)));
-document.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', () => showSnack('Ссылка скопирована', false)));
+/* one delegated handler: inline CTA and the floating dock are re-rendered on every change */
+$device.addEventListener('click', e => {
+  const t = e.target.closest('[data-cta],[data-minus],[data-plus],[data-go],[data-share]'); if (!t) return;
+  if (t.hasAttribute('data-cta')) onCta(t);
+  else if (t.hasAttribute('data-minus')) changeQty(-1);
+  else if (t.hasAttribute('data-plus')) changeQty(1);
+  else if (t.hasAttribute('data-go')) openCart();
+  else if (t.hasAttribute('data-share')) showSnack('Ссылка скопирована', false);
+});
+$('fbarBtn').addEventListener('click', e => { if (!ready()) return nudge(); if (qty() > 0) return openCart(); onCta(e.currentTarget); });
+$('docsH').addEventListener('click', () => { const d = $('docs'); d.classList.toggle('open'); $('docsH').setAttribute('aria-expanded', d.classList.contains('open')); });
+$('copySku').addEventListener('click', () => { try { navigator.clipboard.writeText($('sku').textContent).catch(() => {}); } catch (e) {} showSnack('Артикул скопирован', false); });
+$('subForm').addEventListener('submit', e => { e.preventDefault(); showSnack('Подписали — напишем о новинках', false); });
 const CART = location.hostname.endsWith('github.io') || location.protocol === 'file:' ? '../' : null; // cart prototype (Magaz-Gift) lives one level up
 const openCart = () => CART ? (location.href = CART) : showSnack('Тут откроется багаж', false);
 $('snackGo').addEventListener('click', openCart);
@@ -618,9 +748,16 @@ $('fontOk').addEventListener('click', () => document.querySelector('.fontnote').
 
 function onCta(btn) {
   if (state.busy) return;
-  if (!state.size || !state.color) return nudge();
+  if (!ready()) return nudge();
+  const from = dRect(btn);
   state.busy = true; syncCta();
-  setTimeout(() => { state.busy = false; state.added = true; syncCta(); flyToBag(btn); }, 380);
+  setTimeout(() => { state.busy = false; state.cart[vkey()] = 1; syncCta(); flyToBag(from); }, 380);
+}
+function changeQty(d) {
+  const q = qty() + d;
+  if (q > maxQty()) return;
+  if (q <= 0) delete state.cart[vkey()]; else state.cart[vkey()] = q;
+  syncCta(); updateBadge(d > 0);
 }
 /* tap on the grey button: scroll to pickers, shake the empty groups, show hints */
 function nudge() {
@@ -634,9 +771,9 @@ function nudge() {
 }
 
 /* Fly-to-bag: the item photo pops out of the button and arcs into the bag */
-function flyToBag(btn) {
+function flyToBag(from) {
   const src = PHOTOS[isDesk() ? (state.layout === 'thumbs' ? state.tIndex : 0) : galIndex];
-  const from = dRect(btn), bag = dRect($('bag'));
+  const bag = dRect($('bag'));
   const x0 = from.x + from.w / 2, y0 = from.y + from.h / 2;
   const x1 = bag.x + bag.w / 2, y1 = bag.y + bag.h / 2;
   const cx = (x0 + x1) / 2 - (isDesk() ? 0 : 60), cy = Math.min(y0, y1) - (isDesk() ? 160 : 120);
@@ -652,11 +789,17 @@ function flyToBag(btn) {
   const a = fly.animate(frames, {duration: FLY_DURATION, easing: 'linear', fill: 'forwards'});
   a.onfinish = () => { fly.remove(); landInBag(); };
 }
+let shownTotal = 0;
+function updateBadge(bumpIt) {
+  const $badge = $('badge'), n = total();
+  $badge.textContent = n;
+  if (n > 0 && shownTotal === 0) $badge.animate([GIFT_HIDDEN, GIFT_SHOWN], {duration: DURATION * 1.3, easing: EASE, fill: 'forwards'});
+  else if (n === 0 && shownTotal > 0) $badge.animate([GIFT_SHOWN, GIFT_HIDDEN], {duration: HIDE_DURATION, easing: HIDE_EASE, fill: 'forwards'});
+  else if (bumpIt) bump($badge);
+  shownTotal = n;
+}
 function landInBag() {
-  const $badge = $('badge'); state.inBag++;
-  $badge.textContent = state.inBag; bump($('bag'));
-  if (state.inBag === 1) $badge.animate([GIFT_HIDDEN, GIFT_SHOWN], {duration: DURATION * 1.3, easing: EASE, fill: 'forwards'});
-  else bump($badge);
+  bump($('bag')); updateBadge(true);
   if (navigator.vibrate) navigator.vibrate(12);
   showSnack('Добавили в багаж', true);
 }
@@ -832,14 +975,15 @@ let wheelLock = false;
 
 /* ================= Reset ================= */
 $('reset').addEventListener('click', () => {
-  Object.assign(state, {size: null, color: null, inBag: 0, added: false, busy: false, showAll: false, tIndex: 0});
-  $('badge').getAnimations().forEach(a => a.cancel()); $('badge').style.opacity = 0; $('badge').textContent = 0;
+  Object.assign(state, {size: null, color: null, cart: {}, busy: false, showAll: false, tIndex: 0});
+  $('badge').getAnimations().forEach(a => a.cancel()); $('badge').style.opacity = 0; $('badge').textContent = 0; shownTotal = 0;
+  $('docs').classList.remove('open');
   ['gSize', 'gColor'].forEach(id => $(id).classList.remove('need'));
   syncPickers(); $app.scrollTo({top: 0}); $gal.scrollTo({left: 0}); if (isDesk()) renderDesk();
 });
 
 /* ================= Init ================= */
-syncPickers();
+setScenario('regular');
 setMode(new URLSearchParams(location.search).get('mode') === 'desktop' ? 'desktop' : 'mobile');
 </script>
 </body>
