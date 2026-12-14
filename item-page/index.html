@@ -17,6 +17,8 @@
     --ok:#46be5f;
     --ease:cubic-bezier(.22,.8,.24,1);
     --head-h:44px;
+    /* Brand titles: Stapel (used if installed on the device), Onest as the web fallback */
+    --brand:"Stapel","Stapel Bold","Onest",sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
@@ -76,7 +78,7 @@
   .name{font-size:23px;line-height:30px;font-weight:700}
   .price-row{display:flex;align-items:center;gap:8px;margin-top:12px}
   .is-desktop .price-row{gap:12px}
-  .price{font-family:"Onest",sans-serif;font-size:23px;line-height:25px;font-weight:800}
+  .price{font-family:var(--brand);font-size:23px;line-height:25px;font-weight:700}
   .stock{height:20px;padding:0 6px;border-radius:8px;background:rgba(250,175,46,.12);color:#fbc971;font-size:13px;line-height:20px;font-weight:600}
   .is-desktop .stock{height:22px;font-size:15px;line-height:22px}
 
@@ -95,8 +97,6 @@
   .sw::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent;transition:border-color .15s}
   .sw.on::after{border-color:#fff}
   .sw:active{transform:scale(.94)}
-  .hint{font-size:13px;line-height:17px;color:var(--accent);display:none}
-  .group.need .hint{display:block}
   .shake{animation:shake .45s var(--ease)}
   @keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 
@@ -119,11 +119,12 @@
   /* ---------- Recommendations ---------- */
   .recs{padding:16px 0 48px}
   .recs-h{display:flex;align-items:center;justify-content:space-between;padding:0 16px;margin-bottom:16px}
-  .recs-h h2{font-size:23px;line-height:30px;font-weight:700}
+  .recs-h h2{font-family:var(--brand);font-size:26px;line-height:29px;font-weight:700}
   .recs-h span{font-size:15px;font-weight:600;color:var(--muted)}
   .rec-list{display:flex;gap:8px;padding:0 16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
   .rec-list::-webkit-scrollbar{display:none}
   .rec{flex:none;width:164px;scroll-snap-align:start}
+  .home-wrap{padding:16px 16px 0;display:flex}
   .rec .rimg{aspect-ratio:164/205;border-radius:16px;overflow:hidden;background:#2a2b2d}
   .rec .rimg img{width:100%;height:100%;object-fit:cover}
   .rec-n{margin-top:8px;color:#fff;font-size:13px;line-height:17px;font-weight:600}
@@ -134,15 +135,17 @@
   .footer .links{display:flex;flex-direction:column;align-items:center;gap:12px}
 
   /* ---------- Floating CTA (mobile) ---------- */
-  .dock,.fbar{position:absolute;left:6px;right:6px;z-index:20;height:68px;padding:10px;border-radius:26px;display:flex;align-items:center;gap:8px}
+  .dock,.fbar{position:absolute;left:6px;right:6px;z-index:20;height:60px;padding:6px;border-radius:20px;display:flex;align-items:center;gap:8px}
+  .dock{padding:6px calc(6px + 4px * (1 - var(--chrome,1)))}  /* widens to the inline slot while docking */
+  .fbar{gap:12px}
   .dock::before,.fbar::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(29,30,32,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
     box-shadow:0 0 0 1px rgba(255,255,255,.07) inset,0 10px 30px rgba(0,0,0,.45);opacity:var(--chrome,1);z-index:-1}
   .dock{top:0;will-change:transform}
   .fbar{top:0;transform:translateY(120%);visibility:hidden}
-  .fthumb{flex:none;width:40px;height:48px;border-radius:10px;object-fit:cover;margin-left:-2px}
+  .fthumb{flex:none;width:48px;height:48px;border-radius:16px;object-fit:cover}
   .finfo{flex:1;min-width:0}
-  .fname{font-size:13px;line-height:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .fprice{font-size:13px;line-height:17px;color:var(--muted)}
+  .fname{font-size:13px;line-height:17px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fprice{font-size:13px;line-height:17px;color:rgba(255,255,255,.6)}
   .fbar .btn{flex:none;padding:0 18px}
   .is-desktop .dock,.is-desktop .fbar{display:none}
   .is-mobile .cta-row .inline{visibility:hidden}
@@ -163,7 +166,7 @@
   .is-mobile .desk-only{display:none}
   .is-desktop .dmain{display:grid;grid-template-columns:690px 470px;gap:40px;max-width:1280px;margin:0 auto;padding:12px 40px 80px;align-items:start}
   .col{position:sticky;top:var(--stick,84px);display:flex;flex-direction:column;gap:24px;transition:top .2s}
-  .is-desktop .name{font-family:"Onest",sans-serif;font-size:34px;line-height:37px;font-weight:800}
+  .is-desktop .name{font-family:var(--brand);font-size:34px;line-height:37px;font-weight:700}
   .is-desktop .price{font-size:23px;line-height:25px}
   .is-desktop .desc{font-size:15px;line-height:21px}
   .dgal{display:flex;flex-direction:column;gap:12px}
@@ -187,7 +190,7 @@
   .arr:hover{background:rgba(0,0,0,.7)}
   .is-desktop .recs{max-width:1280px;margin:0 auto;padding:0 40px 96px}
   .is-desktop .recs-h{padding:0}
-  .is-desktop .recs-h h2{font-size:34px;line-height:37px;font-family:"Onest",sans-serif;font-weight:800}
+  .is-desktop .recs-h h2{font-size:34px;line-height:37px}
   .is-desktop .rec-list{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:0;overflow:visible}
   .is-desktop .rec{width:auto}
   .is-desktop .rec .rimg{aspect-ratio:3/4}
@@ -311,16 +314,14 @@
         </div>
         <div class="pickers" id="pickers" style="display:flex;flex-direction:column;gap:20px">
           <div class="group" id="gSize">
-            <div class="glabel">Размер<b id="sizeVal"></b></div>
+            <div class="glabel">Размер</div>
             <div class="sizes" id="sizes"></div>
-            <div class="hint">Выбери размер</div>
             <button class="guide" type="button">Как не прогадать с размером
               <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
           <div class="group" id="gColor">
-            <div class="glabel">Цвет<b id="colorVal"></b></div>
+            <div class="glabel">Цвет</div>
             <div class="colors" id="colors"></div>
-            <div class="hint">Выбери цвет</div>
           </div>
         </div>
         <div class="cta-row" id="ctaSlot">
@@ -342,6 +343,7 @@
     <section class="recs" id="recs">
       <div class="recs-h"><h2>Популярный шмот</h2><span class="mobile-only">Все →</span></div>
       <div class="rec-list" id="recList"></div>
+      <div class="home-wrap mobile-only"><button class="btn" type="button" id="toHome">На главную</button></div>
     </section>
 
     <footer class="footer" id="footer">
@@ -360,7 +362,7 @@
   <!-- floating preview bar (after CTA scrolled above) -->
   <div class="fbar" id="fbar">
     <img class="fthumb" src="assets/p0.jpg" alt="">
-    <div class="finfo"><div class="fname">Унисекс сорочка горловая хлопок бумага</div><div class="fprice" id="fprice">8490 ₽</div></div>
+    <div class="finfo"><div class="fname">Унисекс сорочка горловая хлопок бумага короткое лево длинное право не брак</div><div class="fprice" id="fprice">8490 ₽</div></div>
     <button class="btn off" type="button" data-cta data-short>Выбрать</button>
   </div>
 
@@ -461,7 +463,8 @@ function ctaLabel() {
 function syncPickers() {
   [...$sizes.children].forEach(b => b.classList.toggle('on', b.textContent === state.size));
   [...$colors.children].forEach(b => b.classList.toggle('on', b.title === state.color));
-  $('sizeVal').textContent = state.size || ''; $('colorVal').textContent = state.color || '';
+  const params = [state.size, state.color && state.color.toLowerCase()].filter(Boolean).join(', ');
+  $('fprice').textContent = '8490 ₽' + (params ? ' · ' + params : '');
   if (state.size) $('gSize').classList.remove('need');
   if (state.color) $('gColor').classList.remove('need');
   syncCta();
@@ -552,7 +555,7 @@ window.addEventListener('resize', () => { applyZoom(); updateStick(); onScroll(t
 
 /* ================= Floating CTA: float → dock → preview bar ================= */
 const $dock = $('dock'), $fbar = $('fbar'), $slot = $('ctaSlot'), $footer = $('footer'), $snack = $('snack');
-const BAR_H = 68, PAD = 10;
+const BAR_H = 60, PAD = 6;
 let barState = '', fbarAnim = null;
 function restTop() { return $device.offsetHeight - BAR_H - 10; }
 function onScroll(force) {
@@ -589,6 +592,7 @@ document.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click
 const CART = location.hostname.endsWith('github.io') || location.protocol === 'file:' ? '../' : null; // cart prototype (Magaz-Gift) lives one level up
 const openCart = () => CART ? (location.href = CART) : showSnack('Тут откроется багаж', false);
 $('snackGo').addEventListener('click', openCart);
+$('toHome').addEventListener('click', () => showSnack('Тут откроется главная', false));
 
 function onCta(btn) {
   if (state.busy) return;
