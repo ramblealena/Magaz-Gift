@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Magaz PDP — страница товара</title>
+<meta name="claude:search" content="Кликабельный прототип страницы товара магазина мерча: мобилка в рамке телефона и десктоп. Можно листать галерею, открывать фото на весь экран и увеличивать, выбирать размер и цвет и класть товар в багаж с анимацией. Тёмный интерфейс, оранжевая кнопка, липкая панель с кнопкой.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Onest:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* Tokens — shared with Magaz-Gift */
+  :root{
+    --bg:#111213; --card:#1d1e20; --chip:#3d3f43;
+    --text:#eeefef; --muted:#8a8f94; --blue:#0c73fe; --accent:#fa742d;
+    --comp2:rgba(255,255,255,.12); --soft:rgba(255,255,255,.04);
+    --ok:#46be5f;
+    --ease:cubic-bezier(.22,.8,.24,1);
+    --head-h:44px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:"Inter",system-ui,-apple-system,sans-serif;background:#0a0a0b;color:var(--text);-webkit-font-smoothing:antialiased;overflow:hidden}
+  button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  img{display:block;-webkit-user-drag:none;user-select:none}
+
+  /* ---------- Shell (from Magaz-Gift) ---------- */
+  .stage{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  .device{position:relative;background:var(--bg);overflow:hidden}
+  .app{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+  .app::-webkit-scrollbar{display:none}
+  .is-mobile .device{width:375px;height:812px;border-radius:34px;transform:scale(var(--phone-scale,1));transition:transform .35s var(--ease);
+    box-shadow:0 0 0 10px #1b1b1b,0 0 0 11px #2c2c2c,0 40px 80px rgba(0,0,0,.6)}
+  .is-desktop .device{width:100%;height:100%}
+  .is-desktop .app{scrollbar-width:auto}
+  .is-desktop{--head-h:60px}
+  @media (max-width:500px){
+    .is-mobile .stage{display:block}
+    .is-mobile .device{width:100%;height:100dvh;border-radius:0;box-shadow:none}
+  }
+
+  /* ---------- Header ---------- */
+  .topbar{position:sticky;top:0;z-index:30;height:var(--head-h);background:var(--bg)}
+  .topbar-in{height:100%;padding:0 16px;display:flex;align-items:center;justify-content:space-between}
+  .is-desktop .topbar-in{padding:0 40px;max-width:1280px;margin:0 auto}
+  .logo{display:flex;align-items:center;gap:8px}
+  .logo-text{font-family:"Onest",sans-serif;font-size:13px;line-height:13px;font-weight:600}
+  .is-desktop .logo svg{width:32px;height:32px}
+  .is-desktop .logo-text{font-size:14px;line-height:14px}
+  .top-actions{display:flex;align-items:center;gap:14px}
+  .bag{position:relative;width:24px;height:24px}
+  .is-desktop .bag,.is-desktop .avatar{width:28px;height:28px}
+  .badge{position:absolute;top:-5px;right:-9px;min-width:15px;height:15px;padding:0 4px;border-radius:8px;background:var(--accent);color:#fff;font-size:10px;font-weight:700;line-height:15px;text-align:center;border:1.5px solid var(--bg);box-sizing:content-box;opacity:0}
+  .avatar{width:24px;height:24px;border-radius:50%}
+  .bump{animation:bump .3s var(--ease)}
+  @keyframes bump{40%{transform:scale(1.22)}}
+
+  /* ---------- Mobile gallery ---------- */
+  .gal{display:flex;gap:8px;padding:0 16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain}
+  .gal::-webkit-scrollbar{display:none}
+  .gal .ph{flex:none;width:calc(100% - 48px);aspect-ratio:327/440;border-radius:20px;scroll-snap-align:start;overflow:hidden;background:#2a2b2d;cursor:zoom-in}
+  .gal .ph:last-child{margin-right:0}
+  .ph img{width:100%;height:100%;object-fit:cover}
+  /* blur-up loading */
+  .ld img{filter:blur(18px);transform:scale(1.06);opacity:.6}
+  .ph img{transition:filter .5s ease,transform .5s ease,opacity .5s ease}
+
+  /* Smart dots: 7 visible, active is a pill, edge dots shrink */
+  .dots{position:relative;height:6px;margin:14px auto 0;overflow:hidden}
+  .dots-in{position:absolute;left:0;top:0;display:flex;align-items:center;gap:6px;height:6px;transition:transform .3s var(--ease)}
+  .dot{flex:none;width:6px;height:6px;border-radius:3px;background:#fff;opacity:.3;transition:width .3s var(--ease),opacity .3s,transform .3s var(--ease)}
+  .dot.on{width:20px;opacity:1}
+
+  /* ---------- Product info ---------- */
+  .body{padding:24px 16px 40px;display:flex;flex-direction:column;gap:24px}
+  .name{font-size:23px;line-height:30px;font-weight:700}
+  .price-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+  .price{font-family:"Onest",sans-serif;font-size:24px;line-height:28px;font-weight:700}
+  .stock{padding:3px 8px;border-radius:8px;background:rgba(250,116,45,.15);color:var(--accent);font-size:13px;line-height:17px;font-weight:600}
+
+  .group{display:flex;flex-direction:column;gap:12px}
+  .glabel{font-size:13px;line-height:17px;color:var(--muted)}
+  .glabel b{color:var(--text);font-weight:600;margin-left:6px}
+  .sizes{display:flex;gap:6px;flex-wrap:wrap}
+  .size{width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(255,255,255,.28);font-size:11px;line-height:14px;font-weight:700;display:grid;place-items:center;transition:background .15s,color .15s,border-color .15s,transform .1s}
+  .size:active{transform:scale(.94)}
+  .size.on{background:#fff;color:#000;border-color:#fff}
+  .size.oos{color:rgba(255,255,255,.3);border-color:rgba(255,255,255,.14);cursor:not-allowed;
+    background:linear-gradient(to top right,transparent calc(50% - .75px),rgba(255,255,255,.22) calc(50% - .75px),rgba(255,255,255,.22) calc(50% + .75px),transparent calc(50% + .75px))}
+  .guide{display:inline-flex;align-items:center;gap:6px;font-size:15px;line-height:19px;font-weight:700;align-self:flex-start}
+  .colors{display:flex;gap:14px}
+  .sw{width:44px;height:44px;border-radius:50%;position:relative;transition:transform .1s}
+  .sw::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent;transition:border-color .15s}
+  .sw.on::after{border-color:#fff}
+  .sw:active{transform:scale(.94)}
+  .hint{font-size:13px;line-height:17px;color:var(--accent);display:none}
+  .group.need .hint{display:block}
+  .shake{animation:shake .45s var(--ease)}
+  @keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+
+  .cta-row{display:flex;gap:8px;height:48px}
+  .btn{flex:1;min-width:0;height:48px;border-radius:16px;background:var(--accent);color:#fff;font-size:17px;line-height:22px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:0 16px;transition:background .2s,color .2s,transform .1s}
+  .btn:active{transform:scale(.98)}
+  .btn.off{background:rgba(250,116,45,.38);color:rgba(255,255,255,.55)}
+  .btn.done{background:var(--comp2)}
+  .sq{flex:none;width:48px;height:48px;border-radius:16px;background:var(--comp2);display:grid;place-items:center}
+  .spinner{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .desc{font-size:17px;line-height:25px}
+  .infos{display:flex;flex-direction:column;gap:8px}
+  .info{background:var(--soft);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .info-h{display:flex;align-items:center;gap:12px;font-size:15px;line-height:19px;font-weight:600}
+  .info-ic{width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,.08);display:grid;place-items:center;font-size:16px}
+  .info p{font-size:15px;line-height:19px;color:rgba(238,239,239,.8)}
+
+  /* ---------- Recommendations ---------- */
+  .recs{padding:16px 0 48px}
+  .recs-h{display:flex;align-items:center;justify-content:space-between;padding:0 16px;margin-bottom:16px}
+  .recs-h h2{font-size:23px;line-height:30px;font-weight:700}
+  .recs-h span{font-size:15px;font-weight:600;color:var(--muted)}
+  .rec-list{display:flex;gap:8px;padding:0 16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
+  .rec-list::-webkit-scrollbar{display:none}
+  .rec{flex:none;width:150px;scroll-snap-align:start}
+  .rec .rimg{aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#2a2b2d}
+  .rec .rimg img{width:100%;height:100%;object-fit:cover}
+  .rec-n{margin-top:8px;font-size:13px;line-height:17px;font-weight:600}
+  .rec-p{font-size:13px;line-height:17px;color:var(--muted)}
+
+  .footer{padding:40px 16px 120px;display:flex;flex-direction:column;align-items:center;gap:14px;font-size:13px;color:var(--muted);border-top:1px solid rgba(255,255,255,.06)}
+  .footer a{color:var(--text);text-decoration:none}
+  .footer .links{display:flex;flex-direction:column;align-items:center;gap:12px}
+
+  /* ---------- Floating CTA (mobile) ---------- */
+  .dock,.fbar{position:absolute;left:6px;right:6px;z-index:20;height:68px;padding:10px;border-radius:26px;display:flex;align-items:center;gap:8px}
+  .dock::before,.fbar::before{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(29,30,32,.86);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+    box-shadow:0 0 0 1px rgba(255,255,255,.07) inset,0 10px 30px rgba(0,0,0,.45);opacity:var(--chrome,1);z-index:-1}
+  .dock{top:0;will-change:transform}
+  .fbar{top:0;transform:translateY(120%);visibility:hidden}
+  .fthumb{flex:none;width:40px;height:48px;border-radius:10px;object-fit:cover;margin-left:-2px}
+  .finfo{flex:1;min-width:0}
+  .fname{font-size:13px;line-height:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fprice{font-size:13px;line-height:17px;color:var(--muted)}
+  .fbar .btn{flex:none;padding:0 18px}
+  .is-desktop .dock,.is-desktop .fbar{display:none}
+  .is-mobile .cta-row .inline{visibility:hidden}
+
+  /* ---------- Snackbar (gift-card motion from Magaz-Gift) ---------- */
+  .snack{position:absolute;left:12px;right:12px;z-index:25;min-height:48px;padding:12px 16px;border-radius:16px;background:#3d3f43;display:flex;align-items:center;gap:10px;font-size:15px;line-height:19px;opacity:0;pointer-events:none;transform-origin:50% 100%}
+  .snack .ok{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ok);display:grid;place-items:center}
+  .snack .go{margin-left:auto;font-weight:600;color:#fff;opacity:.9}
+  .is-desktop .snack{left:auto;right:40px;width:360px;top:72px;transform-origin:50% 0}
+
+  /* ---------- Fly to bag ---------- */
+  .fly{position:absolute;left:0;top:0;z-index:35;width:56px;height:70px;margin:-35px 0 0 -28px;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none}
+  .fly img{width:100%;height:100%;object-fit:cover}
+
+  /* ---------- Desktop layout ---------- */
+  .dmain{display:none}
+  .is-desktop .mobile-only{display:none}
+  .is-mobile .desk-only{display:none}
+  .is-desktop .dmain{display:grid;grid-template-columns:690px 470px;gap:40px;max-width:1280px;margin:0 auto;padding:12px 40px 80px;align-items:start}
+  .col{position:sticky;top:var(--stick,84px);display:flex;flex-direction:column;gap:24px;transition:top .2s}
+  .is-desktop .name{font-family:"Onest",sans-serif;font-size:34px;line-height:37px;font-weight:800}
+  .is-desktop .price{font-size:26px;line-height:31px}
+  .is-desktop .desc{font-size:15px;line-height:21px}
+  .dgal{display:flex;flex-direction:column;gap:12px}
+  .dgal .ph{border-radius:16px;overflow:hidden;background:#2a2b2d;cursor:zoom-in;position:relative}
+  .dgal .ph.hero{aspect-ratio:690/840;border-radius:24px}
+  .dgal .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .dgal .grid .ph{aspect-ratio:339/419}
+  .dgal .ph img{transition:transform .5s var(--ease),filter .5s,opacity .5s}
+  .dgal .ph:hover img{transform:scale(1.03)}
+  .more{height:48px;border-radius:16px;background:rgba(255,255,255,.06);font-size:15px;font-weight:600}
+  /* Thumbs layout */
+  .tgal{display:grid;grid-template-columns:72px 1fr;gap:12px;align-items:start}
+  .tthumbs{position:sticky;top:84px;display:flex;flex-direction:column;gap:8px}
+  .tthumb{width:72px;height:90px;border-radius:10px;overflow:hidden;opacity:.5;transition:opacity .2s;outline:2px solid transparent;outline-offset:-2px}
+  .tthumb.on{opacity:1;outline-color:#fff}
+  .tthumb img{width:100%;height:100%;object-fit:cover}
+  .tmain{position:relative;aspect-ratio:606/750;border-radius:24px;overflow:hidden;background:#2a2b2d;cursor:zoom-in}
+  .tmain img{width:100%;height:100%;object-fit:cover}
+  .arrows{position:absolute;right:16px;bottom:16px;display:flex;gap:8px}
+  .arr{width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:grid;place-items:center}
+  .arr:hover{background:rgba(0,0,0,.7)}
+  .is-desktop .recs{max-width:1280px;margin:0 auto;padding:0 40px 96px}
+  .is-desktop .recs-h{padding:0}
+  .is-desktop .recs-h h2{font-size:34px;line-height:37px;font-family:"Onest",sans-serif;font-weight:800}
+  .is-desktop .rec-list{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:0;overflow:visible}
+  .is-desktop .rec{width:auto}
+  .is-desktop .rec-n,.is-desktop .rec-p{font-size:15px;line-height:19px}
+  .is-desktop .footer{flex-direction:row;justify-content:space-between;max-width:1280px;margin:0 auto;padding:40px;border:0}
+  .is-desktop .footer .links{flex-direction:row;gap:32px}
+
+  /* ---------- Lightbox ---------- */
+  .lb{position:absolute;inset:0;z-index:50;display:none;touch-action:none;user-select:none;-webkit-user-select:none}
+  .lb.open{display:block}
+  .lb-bg{position:absolute;inset:0;background:#000}
+  .lb-track{position:absolute;inset:0;display:flex;will-change:transform}
+  .lb-slide{flex:none;width:100%;height:100%;display:grid;place-items:center;overflow:hidden}
+  .lb-slide img{max-width:100%;max-height:100%;object-fit:contain;transform-origin:0 0;will-change:transform}
+  .is-desktop .lb-slide{padding:72px 120px 120px}
+  .lb-top{position:absolute;left:0;right:0;top:0;height:56px;padding:0 8px 0 16px;display:flex;align-items:center;justify-content:space-between;z-index:2;transition:opacity .2s}
+  .lb-count{font-size:15px;font-weight:600}
+  .lb-x{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.12)}
+  .lb-arr{position:absolute;top:50%;margin-top:-24px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.12);display:grid;place-items:center;z-index:2}
+  .lb-arr:hover{background:rgba(255,255,255,.2)}
+  .lb-prev{left:32px}.lb-next{right:32px}
+  .is-mobile .lb-arr,.is-mobile .lb-thumbs{display:none}
+  .lb-thumbs{position:absolute;left:0;right:0;bottom:24px;display:flex;justify-content:center;gap:8px;z-index:2}
+  .lb-thumbs button{width:48px;height:60px;border-radius:8px;overflow:hidden;opacity:.45;outline:2px solid transparent;outline-offset:-2px;transition:opacity .2s}
+  .lb-thumbs button.on{opacity:1;outline-color:#fff}
+  .lb-thumbs img{width:100%;height:100%;object-fit:cover}
+  .lb-tip{position:absolute;left:0;right:0;bottom:28px;text-align:center;font-size:13px;color:rgba(255,255,255,.5);z-index:2;transition:opacity .3s}
+  .is-desktop .lb-tip{bottom:96px}
+  .is-desktop .lb-slide img{cursor:zoom-in}
+  .is-desktop .lb.zoomed .lb-slide img{cursor:zoom-out}
+
+  /* ---------- Prototype chrome ---------- */
+  .controls{position:fixed;top:16px;left:16px;z-index:60;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+  .is-desktop .controls{left:50%;top:auto;bottom:16px;transform:translateX(-50%);flex-direction:row;padding:6px;border-radius:16px;background:rgba(10,10,11,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .switch{display:flex;padding:3px;border-radius:12px;background:#1d1e20;border:1px solid #2b2d30}
+  .switch button{padding:7px 14px;border-radius:9px;font-size:13px;color:var(--muted);transition:background .2s,color .2s}
+  .switch button.on{background:#3d3f43;color:#fff}
+  .is-desktop #zoom,.is-mobile #layout{display:none}
+  .help{position:fixed;left:24px;bottom:24px;z-index:60;max-width:290px;font-size:13px;line-height:1.5;color:#777}
+  .help b{color:#bbb;font-weight:600}
+  .help li{margin-left:16px}
+  .reset{margin-top:8px;color:#bbb;text-decoration:underline;text-underline-offset:3px}
+  .is-desktop .help{display:none}
+  @media (max-width:900px){.help,.controls{display:none}}
+  .lb-open .controls,.lb-open .help{opacity:0;pointer-events:none}
+  .controls,.help{transition:opacity .2s}
+</style>
+</head>
+<body class="is-mobile">
+
+<div class="controls">
+  <div class="switch" id="switch">
+    <button type="button" data-mode="mobile">Мобилка</button>
+    <button type="button" data-mode="desktop">Десктоп</button>
+  </div>
+  <div class="switch" id="zoom">
+    <button type="button" data-zoom="fit">По высоте экрана</button>
+    <button type="button" data-zoom="full">100%</button>
+  </div>
+  <div class="switch" id="layout">
+    <button type="button" data-layout="feed">Галерея: лента</button>
+    <button type="button" data-layout="thumbs">Галерея: превью</button>
+  </div>
+</div>
+
+<div class="help">
+  <b>Что попробовать</b>
+  <ul>
+    <li>Листать фото свайпом или мышкой</li>
+    <li>Тап по фото — просмотр, двойной клик/тап или щипок — зум, свайп вниз — закрыть</li>
+    <li>Скроллить и смотреть за кнопкой: она плавает, встаёт на место и снова всплывает с мини-превью</li>
+    <li>Нажать серую кнопку, потом выбрать размер и цвет и положить в багаж</li>
+  </ul>
+  <button class="reset" type="button" id="reset">Сбросить</button>
+</div>
+
+<div class="stage">
+ <div class="device" id="device">
+  <div class="app" id="app">
+    <header class="topbar"><div class="topbar-in">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <rect x="1" y="3" width="26" height="22" rx="7" fill="#fff"/>
+          <ellipse cx="14" cy="14" rx="6.2" ry="7.6" fill="#111213"/>
+          <ellipse cx="14" cy="14" rx="4.2" ry="5.6" fill="none" stroke="#fff" stroke-width="1.4"/>
+          <path d="M11.6 15.6c.3 1.3 1.2 2.1 2.4 2.3" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+        </svg>
+        <div class="logo-text">магазин мерча<br>авиасейлс</div>
+      </div>
+      <div class="top-actions">
+        <div class="bag" id="bag">
+          <svg width="100%" height="100%" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8.5 6V4.5A2.5 2.5 0 0 1 11 2h2a2.5 2.5 0 0 1 2.5 2.5V6" stroke="#fff" stroke-width="2" fill="none"/>
+            <rect x="4" y="6" width="16" height="14" rx="3.5" fill="#fff"/>
+            <rect x="6.5" y="20" width="2.5" height="2.5" rx="1" fill="#fff"/><rect x="15" y="20" width="2.5" height="2.5" rx="1" fill="#fff"/>
+          </svg>
+          <span class="badge" id="badge">0</span>
+        </div>
+        <img class="avatar" src="assets/avatar.png" alt="Профиль">
+      </div>
+    </div></header>
+
+    <!-- MOBILE -->
+    <section class="mobile-only">
+      <div class="gal" id="gal"></div>
+      <div class="dots" id="dots"><div class="dots-in" id="dotsIn"></div></div>
+    </section>
+
+    <!-- DESKTOP: gallery column + sticky info column -->
+    <div class="dmain" id="dmain">
+      <div id="dgal"></div>
+      <div class="col" id="col"></div>
+    </div>
+
+    <!-- shared info block (moved between mobile body and desktop column) -->
+    <div class="body" id="body">
+      <div id="infoBlock">
+        <div>
+          <h1 class="name">Унисекс сорочка горловая хлопок бумага короткое лево длинное право не брак</h1>
+          <div class="price-row"><span class="price">8490 ₽</span><span class="stock">Осталось 3 шт</span></div>
+        </div>
+        <div class="pickers" id="pickers" style="display:flex;flex-direction:column;gap:20px">
+          <div class="group" id="gSize">
+            <div class="glabel">Размер<b id="sizeVal"></b></div>
+            <div class="sizes" id="sizes"></div>
+            <div class="hint">Выбери размер</div>
+            <button class="guide" type="button">Как не прогадать с размером
+              <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </div>
+          <div class="group" id="gColor">
+            <div class="glabel">Цвет<b id="colorVal"></b></div>
+            <div class="colors" id="colors"></div>
+            <div class="hint">Выбери цвет</div>
+          </div>
+        </div>
+        <div class="cta-row" id="ctaSlot">
+          <button class="btn off inline" type="button" data-cta>Выбери размер и цвет</button>
+          <button class="sq inline" type="button" data-share aria-label="Поделиться">
+            <svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+        <p class="desc">В такой футболке смм-щик авиасейлс сделал предложение своей жене. Её дизайн родился в момент, когда кот Рамзан остался один на весь день и разнёс всю девелоперскую.</p>
+        <div class="infos">
+          <div class="info"><div class="info-h"><span class="info-ic">🧺</span>Состав и уход</div>
+            <p>100% нежнейший хлопок. Не отбеливать и не сушить в сушилке, стирать при 30°, утюжить на деликатном режиме.</p></div>
+          <div class="info"><div class="info-h"><span class="info-ic">📦</span>Доставка и возврат</div>
+            <p>Доставка быстрая, возврат как пойдёт.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <section class="recs" id="recs">
+      <div class="recs-h"><h2>Популярный шмот</h2><span class="mobile-only">Все →</span></div>
+      <div class="rec-list" id="recList"></div>
+    </section>
+
+    <footer class="footer" id="footer">
+      <div class="links"><a href="#">FAQ</a><a href="#">Связаться с нами</a><a href="#">Доставка и возвраты</a><a href="#">Условия продажи</a><a href="#">Политика конфиденциальности</a></div>
+      <div>Авиасейлс © 2007–2026</div>
+    </footer>
+  </div>
+
+  <!-- floating CTA, docks into its slot (mobile) -->
+  <div class="dock" id="dock">
+    <button class="btn off" type="button" data-cta>Выбери размер и цвет</button>
+    <button class="sq" type="button" data-share aria-label="Поделиться">
+      <svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
+  <!-- floating preview bar (after CTA scrolled above) -->
+  <div class="fbar" id="fbar">
+    <img class="fthumb" src="assets/p0.jpg" alt="">
+    <div class="finfo"><div class="fname">Унисекс сорочка горловая хлопок бумага</div><div class="fprice" id="fprice">8490 ₽</div></div>
+    <button class="btn off" type="button" data-cta data-short>Выбрать</button>
+  </div>
+
+  <div class="snack" id="snack" role="status"><span class="ok"><svg width="12" height="12" viewBox="0 0 12 12"><path d="m2.5 6.2 2.3 2.3 4.7-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="snackText">Добавили в багаж</span><button class="go" type="button" id="snackGo">В багаж</button></div>
+
+  <!-- Lightbox -->
+  <div class="lb" id="lb" aria-modal="true" role="dialog">
+    <div class="lb-bg" id="lbBg"></div>
+    <div class="lb-track" id="lbTrack"></div>
+    <div class="lb-top" id="lbTop"><span class="lb-count" id="lbCount">1 / 9</span>
+      <button class="lb-x" type="button" id="lbX" aria-label="Закрыть"><svg width="18" height="18" viewBox="0 0 18 18"><path d="m4 4 10 10M14 4 4 14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+    <button class="lb-arr lb-prev" type="button" id="lbPrev" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button class="lb-arr lb-next" type="button" id="lbNext" aria-label="Вперёд"><svg width="20" height="20" viewBox="0 0 20 20"><path d="m7.5 4 6 6-6 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="lb-thumbs" id="lbThumbs"></div>
+    <div class="lb-tip" id="lbTip"></div>
+  </div>
+ </div>
+</div>
+
+<script>
+/* ================= Data ================= */
+const PHOTOS = Array.from({length: 9}, (_, i) => `assets/p${i}.jpg`);
+const SIZES = [['XS',1],['S',1],['M',0],['L',1],['XL',1],['XXL',1]];
+const COLORS = [['Синий','#0c73fe'],['Чёрный','#000000'],['Белый','#ffffff'],['Серый','#848f9d']];
+const RECS = [['Худи с карманами','8490 ₽',1],['Футболка «Рамзан»','1490 ₽',2],['Маска для сна','690 ₽',5],['Шоппер «Багаж»','1990 ₽',8],['Носки «Пересадка»','590 ₽',4]];
+
+/* Motion — reused from Magaz-Gift (gift card appearance) */
+const DURATION = 600, HIDE_DURATION = 300;
+const EASE = 'cubic-bezier(.22,.8,.24,1)';
+const HIDE_EASE = 'cubic-bezier(.4,0,.6,1)';
+const GIFT_HIDDEN = {opacity: 0, transform: 'translateY(16px) scale(.6)'};
+const GIFT_SHOWN  = {opacity: 1, transform: 'translateY(0px) scale(1)'};
+
+const $ = id => document.getElementById(id);
+const $app = $('app'), $device = $('device');
+const state = {size: null, color: null, inBag: 0, added: false, busy: false, layout: 'feed', tIndex: 0, showAll: false};
+const isDesk = () => document.body.classList.contains('is-desktop');
+const bump = el => { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); };
+const ease = t => { // cubic-bezier(.22,.8,.24,1) approximation for baked keyframes
+  let lo = 0, hi = 1; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2;
+    const x = 3*(1-m)*(1-m)*m*.22 + 3*(1-m)*m*m*.24 + m*m*m; if (x < t) lo = m; else hi = m; }
+  const m = (lo + hi) / 2; return 3*(1-m)*(1-m)*m*.8 + 3*(1-m)*m*m*1 + m*m*m; };
+
+/* scale of the phone frame (layout px per CSS px) */
+function k() { const r = $device.getBoundingClientRect(); return r.width / $device.offsetWidth || 1; }
+/* rect of an element in device coordinates */
+function dRect(el) { const d = $device.getBoundingClientRect(), r = el.getBoundingClientRect(), s = k();
+  return {x: (r.left - d.left) / s, y: (r.top - d.top) / s, w: r.width / s, h: r.height / s}; }
+
+/* ================= Build ================= */
+function imgEl(src, cls = '') { const w = document.createElement('div'); w.className = 'ph ld ' + cls;
+  const i = new Image(); i.src = src; i.alt = ''; i.decoding = 'async';
+  i.onload = () => requestAnimationFrame(() => w.classList.remove('ld')); w.appendChild(i); return w; }
+
+const $gal = $('gal');
+PHOTOS.forEach((src, i) => { const p = imgEl(src); p.addEventListener('click', e => { if (!dragMoved) openLb(i, p); }); $gal.appendChild(p); });
+
+/* smart dots */
+const $dotsIn = $('dotsIn'), $dots = $('dots');
+PHOTOS.forEach(() => { const d = document.createElement('span'); d.className = 'dot'; $dotsIn.appendChild(d); });
+const DOT = 6, GAP = 6, VISIBLE = 7;
+function renderDots(a) {
+  const n = PHOTOS.length, dots = [...$dotsIn.children];
+  if (n <= 1) { $dots.style.display = 'none'; return; }
+  const win = Math.min(VISIBLE, n);
+  let start = Math.max(0, Math.min(a - Math.floor(win / 2), n - win));
+  dots.forEach((d, i) => {
+    d.classList.toggle('on', i === a);
+    const fromEdge = Math.min(i - start, start + win - 1 - i);
+    const smaller = n > VISIBLE && ((fromEdge === 0 && (i > 0 && i < n - 1)) ) ? .5 : (n > VISIBLE && fromEdge === 1 && i > 0 && i < n - 1 && (start > 0 || start + win < n)) ? .8 : 1;
+    d.style.transform = i === a ? 'none' : `scale(${fromEdge < 0 ? 0 : smaller})`;
+  });
+  $dots.style.width = (win * DOT + (win - 1) * GAP + 14) + 'px';
+  $dotsIn.style.transform = `translateX(${-start * (DOT + GAP)}px)`;
+}
+let galIndex = 0;
+$gal.addEventListener('scroll', () => {
+  const p = $gal.firstElementChild; const step = p.offsetWidth + 8;
+  const i = Math.round($gal.scrollLeft / step); if (i !== galIndex) { galIndex = i; renderDots(i); }
+}, {passive: true});
+renderDots(0);
+
+/* sizes & colors */
+const $sizes = $('sizes'), $colors = $('colors');
+SIZES.forEach(([s, ok]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'size' + (ok ? '' : ' oos'); b.textContent = s;
+  if (ok) b.addEventListener('click', () => { state.size = s; state.added = false; syncPickers(); }); else b.disabled = true; $sizes.appendChild(b); });
+COLORS.forEach(([n, c]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.background = c; b.title = n;
+  if (c === '#000000') b.style.boxShadow = 'inset 0 0 0 1px rgba(255,255,255,.18)';
+  b.addEventListener('click', () => { state.color = n; state.added = false; syncPickers(); }); $colors.appendChild(b); });
+
+function ctaLabel() {
+  if (!state.size && !state.color) return 'Выбери размер и цвет';
+  if (!state.size) return 'Выбери размер';
+  if (!state.color) return 'Выбери цвет';
+  return state.added ? '✓ В багаже — оформить' : 'В багаж · 8490 ₽';
+}
+function syncPickers() {
+  [...$sizes.children].forEach(b => b.classList.toggle('on', b.textContent === state.size));
+  [...$colors.children].forEach(b => b.classList.toggle('on', b.title === state.color));
+  $('sizeVal').textContent = state.size || ''; $('colorVal').textContent = state.color || '';
+  if (state.size) $('gSize').classList.remove('need');
+  if (state.color) $('gColor').classList.remove('need');
+  syncCta();
+}
+function syncCta() {
+  const ready = state.size && state.color;
+  document.querySelectorAll('[data-cta]').forEach(b => {
+    if (state.busy) { b.innerHTML = '<span class="spinner"></span>'; return; }
+    b.classList.toggle('off', !ready); b.classList.toggle('done', !!(ready && state.added));
+    b.textContent = b.hasAttribute('data-short') ? (ready ? (state.added ? '✓ В багаже' : 'В багаж') : 'Выбрать') : ctaLabel();
+  });
+}
+
+/* recs */
+RECS.forEach(([n, p, img]) => { const r = document.createElement('div'); r.className = 'rec';
+  r.innerHTML = `<div class="rimg"><img src="${PHOTOS[img]}" alt=""></div><div class="rec-n">${n}</div><div class="rec-p">${p}</div>`; $('recList').appendChild(r); });
+
+/* ================= Desktop gallery ================= */
+const $dgal = $('dgal');
+function renderDesk() {
+  $dgal.innerHTML = '';
+  if (state.layout === 'feed') {
+    const wrap = document.createElement('div'); wrap.className = 'dgal';
+    const hero = imgEl(PHOTOS[0], 'hero'); hero.addEventListener('click', () => openLb(0, hero)); wrap.appendChild(hero);
+    const grid = document.createElement('div'); grid.className = 'grid';
+    const rest = PHOTOS.slice(1), shown = state.showAll ? rest : rest.slice(0, 6);
+    shown.forEach((src, j) => { const p = imgEl(src); p.addEventListener('click', () => openLb(j + 1, p)); grid.appendChild(p); });
+    wrap.appendChild(grid);
+    if (!state.showAll && rest.length > 6) { const m = document.createElement('button'); m.className = 'more'; m.type = 'button';
+      m.textContent = `Показать ещё ${rest.length - 6} фото`;
+      m.addEventListener('click', () => { state.showAll = true; renderDesk(); }); wrap.appendChild(m); }
+    $dgal.appendChild(wrap);
+  } else {
+    const wrap = document.createElement('div'); wrap.className = 'tgal';
+    const th = document.createElement('div'); th.className = 'tthumbs';
+    PHOTOS.forEach((src, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'tthumb' + (i === state.tIndex ? ' on' : '');
+      b.innerHTML = `<img src="${src}" alt="">`; b.addEventListener('click', () => setT(i)); th.appendChild(b); });
+    const main = document.createElement('div'); main.className = 'tmain';
+    main.innerHTML = `<img src="${PHOTOS[state.tIndex]}" alt="" id="tImg"><div class="arrows"><button class="arr" data-d="-1" type="button" aria-label="Назад">${arrowSvg(-1)}</button><button class="arr" data-d="1" type="button" aria-label="Вперёд">${arrowSvg(1)}</button></div>`;
+    main.addEventListener('click', e => { const a = e.target.closest('.arr'); if (a) { e.stopPropagation(); setT(state.tIndex + +a.dataset.d); return; } openLb(state.tIndex, main); });
+    wrap.appendChild(th); wrap.appendChild(main); $dgal.appendChild(wrap);
+  }
+  requestAnimationFrame(updateStick);
+}
+const arrowSvg = d => `<svg width="18" height="18" viewBox="0 0 20 20"><path d="${d < 0 ? 'M12.5 4 6.5 10l6 6' : 'm7.5 4 6 6-6 6'}" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function setT(i) { const n = PHOTOS.length; state.tIndex = (i + n) % n;
+  const img = $('tImg'); if (img) { img.animate([{opacity: .4}, {opacity: 1}], {duration: 250}); img.src = PHOTOS[state.tIndex]; }
+  document.querySelectorAll('.tthumb').forEach((b, j) => b.classList.toggle('on', j === state.tIndex)); }
+
+/* sticky info column: sticks to top; if taller than the viewport, sticks by its bottom edge */
+function updateStick() {
+  const col = $('col'); if (!isDesk()) return;
+  const head = 60, vh = $app.clientHeight, h = col.offsetHeight;
+  col.style.setProperty('--stick', Math.min(head + 24, vh - h - 24) + 'px');
+}
+
+/* ================= Mode switch (from Magaz-Gift) ================= */
+const $info = $('infoBlock'), $body = $('body'), $col = $('col');
+function setMode(mode) {
+  document.body.classList.toggle('is-mobile', mode === 'mobile');
+  document.body.classList.toggle('is-desktop', mode === 'desktop');
+  document.querySelectorAll('#switch button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
+  // info block lives in the mobile body or the desktop column
+  if (mode === 'desktop') { $col.appendChild($info); $body.style.display = 'none'; renderDesk(); }
+  else { $body.appendChild($info); $body.style.display = ''; }
+  $info.style.cssText = 'display:flex;flex-direction:column;gap:24px';
+  closeLb(true); applyZoom();
+  requestAnimationFrame(() => { updateStick(); onScroll(true); });
+}
+document.querySelectorAll('#switch button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+document.querySelectorAll('#layout button').forEach(b => b.addEventListener('click', () => { state.layout = b.dataset.layout;
+  document.querySelectorAll('#layout button').forEach(x => x.classList.toggle('on', x === b)); renderDesk(); }));
+document.querySelector('#layout button').classList.add('on');
+
+let zoomMode = 'fit';
+function applyZoom() {
+  const fit = Math.min(1, (window.innerHeight - 40) / 812, (window.innerWidth - 40) / 375);
+  const s = (zoomMode === 'fit' && window.innerWidth > 500) ? fit : 1;
+  document.documentElement.style.setProperty('--phone-scale', s);
+  document.querySelectorAll('#zoom button').forEach(b => b.classList.toggle('on', b.dataset.zoom === zoomMode));
+  const tall = zoomMode === 'full' && !isDesk() && window.innerHeight < 852;
+  document.body.style.overflow = tall ? 'auto' : '';
+  document.querySelector('.stage').style.position = tall ? 'static' : '';
+  document.querySelector('.stage').style.padding = tall ? '20px 0' : '';
+}
+document.querySelectorAll('#zoom button').forEach(b => b.addEventListener('click', () => { zoomMode = b.dataset.zoom; applyZoom(); }));
+window.addEventListener('resize', () => { applyZoom(); updateStick(); onScroll(true); });
+
+/* ================= Floating CTA: float → dock → preview bar ================= */
+const $dock = $('dock'), $fbar = $('fbar'), $slot = $('ctaSlot'), $footer = $('footer'), $snack = $('snack');
+const BAR_H = 68, PAD = 10;
+let barState = '', fbarAnim = null;
+function restTop() { return $device.offsetHeight - BAR_H - 10; }
+function onScroll(force) {
+  if (isDesk()) return;
+  const H = $device.offsetHeight, rest = restTop();
+  const slot = dRect($slot), head = 44;
+  const dockTop = Math.min(rest, slot.y - PAD);           // follows the slot once it is above the resting place
+  $dock.style.transform = `translateY(${dockTop}px)`;
+  const chrome = Math.max(0, Math.min(1, 1 - (rest - (slot.y - PAD)) / 36)); // panel melts away as it lands
+  $dock.style.setProperty('--chrome', chrome);
+  const above = slot.y + slot.h < head + 4;                // inline CTA scrolled out at the top
+  const foot = dRect($footer).y < H - 40;                  // reached the footer
+  const next = above && !foot ? 'preview' : 'none';
+  if (next !== barState || force) {
+    const show = next === 'preview';
+    if (fbarAnim) fbarAnim.cancel();
+    if (show) $fbar.style.visibility = 'visible';
+    const from = getComputedStyle($fbar).transform;
+    fbarAnim = $fbar.animate([{transform: (from === 'none' ? `translateY(${rest}px)` : from)},
+      {transform: show ? `translateY(${rest}px)` : `translateY(${H + 20}px)`}],
+      {duration: force && !barState ? 0 : (show ? 420 : 260), easing: show ? EASE : HIDE_EASE, fill: 'forwards'});
+    if (!barState || force) $fbar.style.transform = `translateY(${H + 20}px)`;
+    fbarAnim.onfinish = () => { if (!show) $fbar.style.visibility = 'hidden'; };
+    barState = next;
+  }
+  placeSnack();
+}
+$app.addEventListener('scroll', () => onScroll(false), {passive: true});
+new ResizeObserver(() => { onScroll(false); updateStick(); }).observe($('infoBlock'));
+
+/* ================= CTA actions ================= */
+document.querySelectorAll('[data-cta]').forEach(b => b.addEventListener('click', () => onCta(b)));
+document.querySelectorAll('[data-share]').forEach(b => b.addEventListener('click', () => showSnack('Ссылка скопирована', false)));
+const CART = location.hostname.endsWith('github.io') || location.protocol === 'file:' ? '../' : null; // cart prototype (Magaz-Gift) lives one level up
+const openCart = () => CART ? (location.href = CART) : showSnack('Тут откроется багаж', false);
+$('snackGo').addEventListener('click', openCart);
+
+function onCta(btn) {
+  if (state.busy) return;
+  if (!state.size || !state.color) return nudge();
+  if (state.added) return openCart();
+  state.busy = true; syncCta();
+  setTimeout(() => { state.busy = false; state.added = true; syncCta(); flyToBag(btn); }, 380);
+}
+/* tap on the grey button: scroll to pickers, shake the empty groups, show hints */
+function nudge() {
+  const target = (!state.size ? $('gSize') : $('gColor'));
+  const top = $app.scrollTop + (dRect($('pickers')).y - dRect($app).y) - (isDesk() ? 90 : 64);
+  const inView = (() => { const r = dRect($('pickers')); return r.y > 50 && r.y + r.h < $device.offsetHeight - 80; })();
+  if (!inView) $app.scrollTo({top, behavior: 'smooth'});
+  setTimeout(() => {
+    [['gSize', state.size], ['gColor', state.color]].forEach(([id, v]) => { if (!v) { const g = $(id); g.classList.add('need'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); } });
+  }, inView ? 0 : 380);
+}
+
+/* Fly-to-bag: the item photo pops out of the button and arcs into the bag */
+function flyToBag(btn) {
+  const src = PHOTOS[isDesk() ? (state.layout === 'thumbs' ? state.tIndex : 0) : galIndex];
+  const from = dRect(btn), bag = dRect($('bag'));
+  const x0 = from.x + from.w / 2, y0 = from.y + from.h / 2;
+  const x1 = bag.x + bag.w / 2, y1 = bag.y + bag.h / 2;
+  const cx = (x0 + x1) / 2 - (isDesk() ? 0 : 60), cy = Math.min(y0, y1) - (isDesk() ? 160 : 120);
+  const fly = document.createElement('div'); fly.className = 'fly'; fly.innerHTML = `<img src="${src}" alt="">`;
+  $device.appendChild(fly);
+  const N = 24, frames = [];
+  for (let i = 0; i <= N; i++) {
+    const o = i / N, t = ease(Math.max(0, (o - .14) / .86));   // first 14%: pop, then the eased arc
+    const x = (1-t)*(1-t)*x0 + 2*(1-t)*t*cx + t*t*x1, y = (1-t)*(1-t)*y0 + 2*(1-t)*t*cy + t*t*y1;
+    const pop = Math.min(1, o / .14), s = o < .14 ? .4 + .7 * pop : 1.1 - .85 * t;
+    frames.push({offset: o, transform: `translate(${x}px,${y}px) scale(${s}) rotate(${-12 * t}deg)`, opacity: o < .14 ? pop : (t > .92 ? 1 - (t - .92) / .08 : 1)});
+  }
+  const a = fly.animate(frames, {duration: 820, easing: 'linear', fill: 'forwards'});
+  a.onfinish = () => { fly.remove(); landInBag(); };
+}
+function landInBag() {
+  const $badge = $('badge'); state.inBag++;
+  $badge.textContent = state.inBag; bump($('bag'));
+  if (state.inBag === 1) $badge.animate([GIFT_HIDDEN, GIFT_SHOWN], {duration: DURATION, easing: EASE, fill: 'forwards'});
+  else bump($badge);
+  if (navigator.vibrate) navigator.vibrate(12);
+  showSnack('Добавили в багаж', true);
+}
+
+/* Snackbar uses the gift-card entrance from Magaz-Gift */
+let snackTimer = 0, snackAnim = null;
+function placeSnack() {
+  if (isDesk()) { $snack.style.top = ''; $snack.style.bottom = ''; return; }
+  const H = $device.offsetHeight, rest = restTop();
+  const slot = dRect($slot);
+  const barTop = barState === 'preview' ? rest : Math.min(rest, slot.y - PAD);
+  const visibleBar = barState === 'preview' || barTop < H;
+  $snack.style.top = ''; $snack.style.bottom = (H - (visibleBar ? Math.min(rest, barTop) : H - 12) + 8) + 'px';
+}
+function showSnack(text, go) {
+  $('snackText').textContent = text; $('snackGo').style.display = go ? '' : 'none';
+  placeSnack(); clearTimeout(snackTimer); if (snackAnim) snackAnim.cancel();
+  $snack.style.pointerEvents = 'auto';
+  snackAnim = $snack.animate([GIFT_HIDDEN, GIFT_SHOWN], {duration: DURATION, easing: EASE, fill: 'forwards'});
+  snackTimer = setTimeout(() => {
+    snackAnim = $snack.animate([GIFT_SHOWN, GIFT_HIDDEN], {duration: HIDE_DURATION, easing: HIDE_EASE, fill: 'forwards'});
+    $snack.style.pointerEvents = 'none';
+  }, 2600);
+}
+
+/* ================= Mouse drag for carousels (touch scrolls natively) ================= */
+let dragMoved = false;
+function dragScroll(el) {
+  let down = null;
+  el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return;
+    down = {x: e.clientX, left: el.scrollLeft, t: performance.now()}; dragMoved = false; });
+  window.addEventListener('pointermove', e => { if (!down) return; const dx = (e.clientX - down.x) / k();
+    if (Math.abs(dx) > 4 && !dragMoved) { dragMoved = true; el.style.scrollSnapType = 'none'; el.style.scrollBehavior = 'auto'; }
+    if (dragMoved) { el.scrollLeft = down.left - dx; down.v = dx / (performance.now() - down.t); } });
+  window.addEventListener('pointerup', e => { if (!down) return;
+    if (dragMoved) { const items = [...el.children], step = items[0].offsetWidth + 8, dx = (e.clientX - down.x) / k();
+      let i = Math.round(el.scrollLeft / step); const start = Math.round(down.left / step);
+      if (Math.abs(dx) > 30 && i === start) i = start + (dx < 0 ? 1 : -1);
+      el.style.scrollSnapType = ''; el.scrollTo({left: Math.max(0, i) * step, behavior: 'smooth'});
+      setTimeout(() => { dragMoved = false; }, 0); }
+    down = null; });
+}
+dragScroll($gal); dragScroll($('recList'));
+
+/* ================= Lightbox: swipe, pinch / double-tap zoom, pan, swipe-down to close ================= */
+const $lb = $('lb'), $track = $('lbTrack'), $lbBg = $('lbBg'), $lbTop = $('lbTop'), $tip = $('lbTip');
+PHOTOS.forEach((src, i) => { const s = document.createElement('div'); s.className = 'lb-slide'; s.innerHTML = `<img src="${src}" alt="" draggable="false">`; $track.appendChild(s);
+  const t = document.createElement('button'); t.type = 'button'; t.innerHTML = `<img src="${src}" alt="">`; t.addEventListener('click', () => go(i)); $('lbThumbs').appendChild(t); });
+let lbI = 0, Z = {s: 1, x: 0, y: 0};
+const slides = () => [...$track.children];
+const curImg = () => slides()[lbI].firstElementChild;
+function W() { return $lb.offsetWidth; }
+function setTrack(dx = 0, anim = false) {
+  $track.style.transition = anim ? `transform .38s ${'cubic-bezier(.22,.8,.24,1)'}` : 'none';
+  $track.style.transform = `translateX(${-lbI * W() + dx}px)`; }
+function applyZ(anim = false) { const img = curImg();
+  img.style.transition = anim ? 'transform .3s cubic-bezier(.22,.8,.24,1)' : 'none';
+  img.style.transform = `translate(${Z.x}px,${Z.y}px) scale(${Z.s})`;
+  $lb.classList.toggle('zoomed', Z.s > 1.01); $lbTop.style.opacity = Z.s > 1.01 ? 0 : 1; }
+function resetZ(anim) { Z = {s: 1, x: 0, y: 0}; applyZ(anim); }
+function go(i, anim = true) {
+  const n = PHOTOS.length; const ni = Math.max(0, Math.min(n - 1, i));
+  if (ni !== lbI) { resetZ(false); lbI = ni; }
+  setTrack(0, anim); $('lbCount').textContent = `${lbI + 1} / ${n}`;
+  [...$('lbThumbs').children].forEach((b, j) => b.classList.toggle('on', j === lbI));
+}
+function openLb(i, srcEl) {
+  slides().forEach(s => { s.firstElementChild.style.transform = ''; });
+  lbI = i; Z = {s: 1, x: 0, y: 0};
+  $lb.classList.add('open'); document.body.classList.add('lb-open'); go(i, false); applyZ();
+  $tip.textContent = isDesk() ? 'Клик — увеличить, ← → — листать, Esc — закрыть' : 'Двойной тап или щипок — зум · свайп вниз — закрыть';
+  $tip.style.opacity = 1; setTimeout(() => $tip.style.opacity = 0, 2600);
+  // open from the tapped photo
+  const img = curImg(); const r0 = srcEl ? dRect(srcEl) : null;
+  requestAnimationFrame(() => {
+    $lbBg.animate([{opacity: 0}, {opacity: 1}], {duration: 280, easing: 'ease-out'});
+    if (r0) { const r1 = dRect(img); const sx = r0.w / r1.w;
+      img.animate([{transform: `translate(${r0.x - r1.x + (r0.w - r1.w * sx) / 2}px,${r0.y - r1.y}px) scale(${sx})`, borderRadius: '20px'}, {transform: 'none', borderRadius: '0px'}],
+        {duration: 380, easing: EASE}); }
+    [$lbTop, $('lbThumbs')].forEach(el => el.animate([{opacity: 0}, {opacity: 1}], {duration: 300, delay: 120, fill: 'backwards'}));
+  });
+}
+function closeLb(instant) {
+  if (!$lb.classList.contains('open')) return;
+  document.body.classList.remove('lb-open');
+  if (instant) { $lb.classList.remove('open'); return; }
+  const a = $lb.animate([{opacity: 1}, {opacity: 0}], {duration: 200, easing: HIDE_EASE});
+  a.onfinish = () => { $lb.classList.remove('open'); $track.style.transform = ''; slides().forEach(s => s.style.transform = ''); };
+  // sync page gallery with the photo we ended on
+  if (!isDesk()) { const p = $gal.children[lbI]; $gal.scrollTo({left: p.offsetLeft - 16, behavior: 'instant'}); }
+  else if (state.layout === 'thumbs') setT(lbI);
+}
+$('lbX').addEventListener('click', () => closeLb());
+$('lbPrev').addEventListener('click', () => go(lbI - 1));
+$('lbNext').addEventListener('click', () => go(lbI + 1));
+document.addEventListener('keydown', e => {
+  if ($lb.classList.contains('open')) {
+    if (e.key === 'Escape') closeLb(); if (e.key === 'ArrowLeft') go(lbI - 1); if (e.key === 'ArrowRight') go(lbI + 1);
+  } else if (isDesk() && state.layout === 'thumbs') { if (e.key === 'ArrowLeft') setT(state.tIndex - 1); if (e.key === 'ArrowRight') setT(state.tIndex + 1); }
+});
+
+/* zoom to a point (lb coords) */
+function zoomAt(px, py, s) {
+  const img = curImg(); const r = dRect(img), L = dRect($lb);
+  // image box without transform
+  const bx = r.x - L.x - Z.x, by = r.y - L.y - Z.y;
+  const ix = (px - bx - Z.x) / Z.s, iy = (py - by - Z.y) / Z.s;   // point in image space
+  Z.s = s; Z.x = px - bx - ix * s; Z.y = py - by - iy * s; clampZ(); }
+function clampZ() {
+  const img = curImg(); const w = img.offsetWidth, h = img.offsetHeight, L = W(), H = $lb.offsetHeight;
+  const bx = img.offsetLeft, by = img.offsetTop;
+  if (Z.s <= 1) { Z.x = 0; Z.y = 0; Z.s = Math.max(1, Z.s); return; }
+  const sw = w * Z.s, sh = h * Z.s;
+  const minX = Math.min(L - bx - sw, 0 - bx + (L - sw) / 2 > 0 ? (L - sw) / 2 - bx : L - bx - sw), maxX = sw < L ? (L - sw) / 2 - bx : -bx;
+  const minY = sh < H ? (H - sh) / 2 - by : H - by - sh, maxY = sh < H ? (H - sh) / 2 - by : -by;
+  Z.x = Math.max(Math.min(Z.x, Math.max(maxX, minX)), Math.min(minX, maxX));
+  Z.y = Math.max(Math.min(Z.y, Math.max(maxY, minY)), Math.min(minY, maxY));
+}
+function toggleZoom(px, py) { if (Z.s > 1.01) resetZ(true); else { zoomAt(px, py, isDesk() ? 2.2 : 2.6); applyZ(true); } }
+
+/* pointer handling */
+const P = new Map(); let G = null, lastTap = 0;
+const lbPt = e => { const L = $lb.getBoundingClientRect(), s = k(); return {x: (e.clientX - L.left) / s, y: (e.clientY - L.top) / s}; };
+$lb.addEventListener('pointerdown', e => {
+  if (e.target.closest('button')) return;
+  $lb.setPointerCapture(e.pointerId); P.set(e.pointerId, lbPt(e));
+  if (P.size === 2) { const [a, b] = [...P.values()]; G = {type: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y), s: Z.s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, zx: Z.x, zy: Z.y}; return; }
+  const p = lbPt(e); G = {type: null, x: p.x, y: p.y, zx: Z.x, zy: Z.y, t: performance.now(), moved: false, onImg: e.target.tagName === 'IMG'};
+});
+$lb.addEventListener('pointermove', e => {
+  if (!P.has(e.pointerId)) { // desktop hover-pan when zoomed
+    if (isDesk() && Z.s > 1.01 && e.pointerType === 'mouse') { const p = lbPt(e), img = curImg(), L = W(), H = $lb.offsetHeight;
+      const sw = img.offsetWidth * Z.s, sh = img.offsetHeight * Z.s;
+      Z.x = -img.offsetLeft + (L - sw) * (p.x / L); Z.y = -img.offsetTop + (H - sh) * (p.y / H); if (sw < L) Z.x = (L - sw) / 2 - img.offsetLeft; if (sh < H) Z.y = (H - sh) / 2 - img.offsetTop; applyZ(); }
+    return; }
+  P.set(e.pointerId, lbPt(e));
+  if (!G) return;
+  if (G.type === 'pinch' && P.size >= 2) {
+    const [a, b] = [...P.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y);
+    const s = Math.max(1, Math.min(4, G.s * d / G.d)); const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    Z = {s: G.s, x: G.zx, y: G.zy}; zoomAt(G.mx, G.my, s); Z.x += mx - G.mx; Z.y += my - G.my; clampZ(); applyZ(); return; }
+  const p = lbPt(e), dx = p.x - G.x, dy = p.y - G.y;
+  if (!G.type && Math.hypot(dx, dy) > 6) { G.moved = true; G.type = Z.s > 1.01 ? 'pan' : (Math.abs(dx) > Math.abs(dy) ? 'swipe' : (dy > 0 ? 'dismiss' : 'none')); }
+  if (G.type === 'pan') { Z.x = G.zx + dx; Z.y = G.zy + dy; clampZ(); applyZ(); }
+  if (G.type === 'swipe') { const edge = (lbI === 0 && dx > 0) || (lbI === PHOTOS.length - 1 && dx < 0); setTrack(edge ? dx * .3 : dx); }
+  if (G.type === 'dismiss') { const sl = slides()[lbI]; sl.style.transform = `translateY(${dy}px) scale(${1 - Math.min(dy, 300) / 1500})`;
+    $lbBg.style.opacity = 1 - Math.min(dy / 400, .8); $lbTop.style.opacity = 1 - Math.min(dy / 120, 1); }
+});
+function endPointer(e) {
+  if (!P.has(e.pointerId)) return; P.delete(e.pointerId);
+  if (!G) return;
+  if (G.type === 'pinch') { if (P.size < 2) { if (Z.s < 1.05) resetZ(true); G = null; } return; }
+  const p = lbPt(e), dx = p.x - G.x, dy = p.y - G.y, dt = performance.now() - G.t;
+  if (G.type === 'swipe') { const v = dx / dt; go(lbI + ((dx < -W() * .18 || v < -.5) ? 1 : (dx > W() * .18 || v > .5) ? -1 : 0)); }
+  else if (G.type === 'dismiss') { const sl = slides()[lbI];
+    if (dy > 110 || dy / dt > .6) closeLb();
+    else { sl.style.transition = 'transform .3s cubic-bezier(.22,.8,.24,1)'; sl.style.transform = ''; $lbBg.style.opacity = ''; $lbTop.style.opacity = 1;
+      setTimeout(() => sl.style.transition = '', 320); } }
+  else if (!G.moved) { // tap
+    const now = performance.now();
+    if (isDesk()) { if (G.onImg) toggleZoom(p.x, p.y); else if (Z.s <= 1.01) closeLb(); }
+    else if (now - lastTap < 300) { toggleZoom(p.x, p.y); lastTap = 0; }
+    else lastTap = now; }
+  G = null;
+}
+$lb.addEventListener('pointerup', endPointer); $lb.addEventListener('pointercancel', endPointer);
+$lb.addEventListener('wheel', e => { e.preventDefault();
+  if (e.ctrlKey) { const p = lbPt(e); zoomAt(p.x, p.y, Math.max(1, Math.min(4, Z.s * Math.exp(-e.deltaY / 100)))); applyZ(); }
+  else if (Z.s > 1.01) { Z.x -= e.deltaX; Z.y -= e.deltaY; clampZ(); applyZ(); }
+  else if (Math.abs(e.deltaX) > 20 && !wheelLock) { wheelLock = true; go(lbI + (e.deltaX > 0 ? 1 : -1)); setTimeout(() => wheelLock = false, 450); }
+}, {passive: false});
+let wheelLock = false;
+
+/* ================= Reset ================= */
+$('reset').addEventListener('click', () => {
+  Object.assign(state, {size: null, color: null, inBag: 0, added: false, busy: false, showAll: false, tIndex: 0});
+  $('badge').getAnimations().forEach(a => a.cancel()); $('badge').style.opacity = 0; $('badge').textContent = 0;
+  ['gSize', 'gColor'].forEach(id => $(id).classList.remove('need'));
+  syncPickers(); $app.scrollTo({top: 0}); $gal.scrollTo({left: 0}); if (isDesk()) renderDesk();
+});
+
+/* ================= Init ================= */
+syncPickers();
+setMode(new URLSearchParams(location.search).get('mode') === 'desktop' ? 'desktop' : 'mobile');
+</script>
+</body>
+</html>
