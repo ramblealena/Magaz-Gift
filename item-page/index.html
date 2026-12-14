@@ -61,7 +61,7 @@
   /* ---------- Mobile gallery ---------- */
   .gal{display:flex;gap:8px;padding:0 16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none;overscroll-behavior-x:contain}
   .gal::-webkit-scrollbar{display:none}
-  .gal .ph{flex:none;width:calc(100% - 48px);aspect-ratio:327/440;border-radius:20px;scroll-snap-align:start;overflow:hidden;background:#2a2b2d;cursor:zoom-in}
+  .gal .ph{flex:none;width:100%;aspect-ratio:343/440;  /* next photo peeks 8px: 16 padding + 343 + 8 gap + 8 */border-radius:20px;scroll-snap-align:start;overflow:hidden;background:#2a2b2d;cursor:zoom-in}
   .gal .ph:last-child{margin-right:0}
   .ph img{width:100%;height:100%;object-fit:cover}
   /* blur-up loading */
@@ -158,7 +158,7 @@
   .is-desktop .snack{left:auto;right:40px;width:360px;top:72px;transform-origin:50% 0}
 
   /* ---------- Fly to bag ---------- */
-  .fly{position:absolute;left:0;top:0;z-index:35;width:56px;height:70px;margin:-35px 0 0 -28px;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none}
+  .fly{position:absolute;left:0;top:0;z-index:35;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none}
   .fly img{width:100%;height:100%;object-fit:cover}
 
   /* ---------- Desktop layout ---------- */
@@ -467,7 +467,7 @@ function ctaLabel() {
   if (!state.size && !state.color) return 'Выбери размер и цвет';
   if (!state.size) return 'Выбери размер';
   if (!state.color) return 'Выбери цвет';
-  return 'В багаж · 8490 ₽';
+  return 'Добавить в багаж';
 }
 function syncPickers() {
   [...$sizes.children].forEach(b => b.classList.toggle('on', b.textContent === state.size));
@@ -634,7 +634,7 @@ function flyToBag(btn) {
   for (let i = 0; i <= N; i++) {
     const o = i / N, t = ease(Math.max(0, (o - .14) / .86));   // first 14%: pop, then the eased arc
     const x = (1-t)*(1-t)*x0 + 2*(1-t)*t*cx + t*t*x1, y = (1-t)*(1-t)*y0 + 2*(1-t)*t*cy + t*t*y1;
-    const pop = Math.min(1, o / .14), s = o < .14 ? .4 + .7 * pop : 1.1 - .85 * t;
+    const pop = Math.min(1, o / .14), s = o < .14 ? .6 + .4 * pop : 1 - .45 * t;   // 48×48 preview, slightly shrinks into the bag
     frames.push({offset: o, transform: `translate(${x}px,${y}px) scale(${s}) rotate(${-12 * t}deg)`, opacity: o < .14 ? pop : (t > .92 ? 1 - (t - .92) / .08 : 1)});
   }
   const a = fly.animate(frames, {duration: FLY_DURATION, easing: 'linear', fill: 'forwards'});
