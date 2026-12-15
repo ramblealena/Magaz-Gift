@@ -105,9 +105,11 @@
     background:linear-gradient(to top right,transparent calc(50% - .5px),#8a8f94 calc(50% - .5px),#8a8f94 calc(50% + .5px),transparent calc(50% + .5px))}
   .guide{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:17px;font-weight:600;align-self:flex-start}   /* Body 3 Semi */
   .colors{display:flex;gap:14.7px}
-  .sw{width:44px;height:44px;border-radius:50%;position:relative;transition:transform .1s}
-  .sw::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent;transition:border-color .15s}
-  .sw.on::after{border-color:var(--text)}
+  /* Product / Color Swatch: 44 frame, 42 circle with 1px white-40% inner stroke;
+     Selected — 39.3 circle with 3px white ring outside; Sold out — circle at 70% + text/secondary diagonal */
+  .sw{width:44px;height:44px;position:relative;transition:transform .1s}
+  .sw::after{content:"";position:absolute;inset:1px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);transition:inset .15s var(--ease),box-shadow .15s}
+  .sw.on::after{inset:2.36px;box-shadow:0 0 0 3px #fff}
   .sw:active{transform:scale(.94)}
   .shake{animation:shake .45s var(--ease)}
   @keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
@@ -141,7 +143,9 @@
   /* variant availability */
   .size.na{color:#8a8f94;border-color:#8a8f94;cursor:not-allowed;
     background:linear-gradient(to top right,transparent calc(50% - .5px),#8a8f94 calc(50% - .5px),#8a8f94 calc(50% + .5px),transparent calc(50% + .5px))}
-  .sw.na::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:#8a8f94;transform:rotate(45deg)}
+  .sw.na::after{opacity:.7}
+  .sw.na::before{content:"";position:absolute;z-index:1;left:4px;top:42px;width:54px;height:1px;background:var(--muted);transform-origin:0 0;transform:rotate(-50deg)}
+  .is-desktop .sw.na::before{left:4.55px;top:47.73px;width:61.36px}
   .sizes-wrap{position:relative}
   .tip{position:absolute;left:0;bottom:calc(100% + 8px);z-index:5;max-width:280px;padding:8px 12px;border-radius:12px;background:#0c73fe;color:var(--text);font-size:13px;line-height:17px;font-weight:600;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .25s var(--ease)}
   .tip.on{opacity:1;transform:none}
@@ -233,7 +237,8 @@
   .is-desktop .desc{font-size:17px;line-height:25px}
   .is-desktop .info p{font-size:17px;line-height:25px}
   .is-desktop .size{width:48px;height:48px}
-  .is-desktop .sw{width:48px;height:48px;margin:1px}
+  .is-desktop .sw{width:50px;height:50px}
+  .is-desktop .sw.on::after{inset:2px}
   .dgal{display:flex;flex-direction:column;gap:12px}
   .dgal .ph{border-radius:16px;overflow:hidden;background:#2a2b2d;cursor:zoom-in;position:relative}
   .dgal .ph.hero{aspect-ratio:690/840;border-radius:24px}
@@ -554,8 +559,7 @@ const $sizes = $('sizes'), $colors = $('colors'), $vtip = $('tip');
 const $dock = $('dock'), $fbar = $('fbar'), $slot = $('ctaSlot');
 SIZES.forEach(sz => { const b = document.createElement('button'); b.type = 'button'; b.className = 'size'; b.textContent = sz; b.dataset.size = sz;
   b.addEventListener('click', () => { if (b.classList.contains('na')) return; state.size = sz; syncPickers(); }); $sizes.appendChild(b); });
-COLORS.forEach(([n, c]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.background = c; b.title = n;
-  if (c === '#000000') b.style.boxShadow = 'inset 0 0 0 1px rgba(255,255,255,.18)';
+COLORS.forEach(([n, c]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.setProperty('--c', c); b.title = n;
   b.addEventListener('click', () => pickColor(n)); $colors.appendChild(b); });
 const colorMeta = n => COLORS.find(c => c[0] === n);
 const sizeAvail = sz => state.color ? stockOf(state.color, sz) > 0 : COLORS.some(([c]) => stockOf(c, sz) > 0);
