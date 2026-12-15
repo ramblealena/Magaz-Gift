@@ -158,18 +158,20 @@
   .flag::before{content:"";position:absolute;right:calc(100% - 1px);top:0;bottom:0;width:10px;background:inherit;clip-path:polygon(100% 0,40% 0,0 50%,40% 100%,100% 100%)}
   .is-salo .price-row,.salo{display:none}
   .is-salo .salo{display:block}
-  /* sold out */
-  .soldout{display:none;flex-direction:column;gap:16px}
-  .is-sold .soldout{display:flex}
-  .is-sold #pickers,.is-sold #ctaSlot,.is-sold .stock,.is-sold .dock,.is-sold .fbar{display:none!important}
-  .so-badge{align-self:flex-start;height:24px;padding:0 8px;border-radius:8px;background:var(--comp2);color:var(--text);font-size:15px;line-height:24px;font-weight:600}
-  .soldout p{font-size:15px;line-height:22px;color:var(--text)}
-  .sub{padding:20px;border-radius:24px;background:#0c73fe;display:flex;flex-direction:column;gap:12px}
-  .sub h3{font-family:var(--brand);font-size:23px;line-height:25px;font-weight:800;text-align:center}
-  .sub input{height:48px;border-radius:14px;border:0;padding:0 16px;font:inherit;font-size:16px;background:rgba(255,255,255,.22);color:var(--text)}
-  .sub input::placeholder{color:rgba(255,255,255,.7)}
-  .sub button{height:48px;border-radius:16px;background:#fff;color:#0c73fe;font-size:17px;font-weight:600}
-  .sub small{font-size:11px;line-height:14px;text-align:center;color:rgba(255,255,255,.75)}
+  /* sold out: no price, params, CTA or subscription — an orange tape at 15° across the container (PDP / Sold out tape) */
+  .is-sold #pickers,.is-sold #ctaSlot,.is-sold .price-row,.is-sold .salo,.is-sold .dock,.is-sold .fbar{display:none!important}
+  .tape-wrap{display:none;container-type:inline-size;margin:-12px 0}
+  .is-sold .tape-wrap{display:block}
+  .tape-box{position:relative;height:calc(26.795cqw + 82px);overflow:hidden}   /* 343: W·tan15° + 44/cos15° + room for the shadow */
+  .tape{position:absolute;left:50%;top:calc(50% - 6px);width:calc(103.53cqw + 52px);height:44px;transform:translate(-50%,-50%) rotate(-15deg);overflow:hidden;
+    display:flex;align-items:center;gap:20px;padding-left:0;white-space:nowrap;
+    background:
+      linear-gradient(to bottom,rgba(0,0,0,.22) 0,rgba(0,0,0,0) 7%,rgba(255,255,255,.14) 18%,rgba(255,255,255,.04) 34%,transparent 50%,transparent 90%,rgba(0,0,0,.24) 100%),
+      linear-gradient(to right,rgba(0,0,0,.07) 0,rgba(255,255,255,.1) 6%,transparent 12%,rgba(0,0,0,.07) 27%,rgba(255,255,255,.12) 33%,transparent 40%,rgba(0,0,0,.06) 58%,rgba(255,255,255,.09) 64%,transparent 71%,rgba(0,0,0,.08) 84%,rgba(255,255,255,.1) 90%,rgba(0,0,0,.05) 100%),
+      #fa742d;
+    box-shadow:0 14px 22px -4px rgba(0,0,0,.5),0 2px 2px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.3)}
+  .tape-in{display:flex;align-items:center;gap:20px;margin-left:-14px;font-family:var(--brand);font-size:19px;line-height:22px;font-weight:800;color:rgba(18,18,20,.9)}
+  .tape-in i{flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}
   .infos{display:flex;flex-direction:column;gap:8px}
   .info{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
   .info-h{display:flex;align-items:center;gap:8px;font-size:15px;line-height:19px;font-weight:700;color:var(--text)}   /* Body 2 Bold */
@@ -349,7 +351,7 @@
     <li>Нажать серую кнопку, потом выбрать размер и цвет и положить в багаж</li>
     <li>Выбрать чёрный — часть размеров закончилась. Выбрать M в синем… нет, M нет нигде; выбрать L, потом белый — размер сбросится с подсказкой</li>
     <li>После добавления кнопка остаётся прежней — можно положить ещё; в снекбаре «Посмотреть» ведёт в багаж</li>
-    <li>Переключатель вверху: обычный покупатель, салокот, «Раскупили»</li>
+    <li>Переключатель вверху: обычный покупатель, салокот, «Раскупили» (лента вместо цены, параметров и кнопки)</li>
   </ul>
   <button class="reset" type="button" id="reset">Сбросить</button>
 </div>
@@ -404,11 +406,6 @@
             <div class="salo-row"><span class="price flag">7 490 ₽</span><span class="old">8 490 ₽</span></div>
           </div>
         </div>
-        <div class="soldout">
-          <span class="so-badge">Раскупили</span>
-          <p>Все размеры и цвета закончились. Подпишись на рассылку магазина — напишем, когда появятся новинки и допоставки</p>
-          <form class="sub" id="subForm"><h3>Новости магазина мерча Авиасейлс</h3><input type="email" placeholder="superkot@mail.ru" aria-label="Почта"><button type="submit">Хочу</button><small>Соглашаюсь получать рекламу, нескучные письма и подборки билетов</small></form>
-        </div>
         <div class="pickers" id="pickers" style="display:flex;flex-direction:column;gap:20px">
           <div class="group" id="gSize">
             <div class="glabel">Размер</div>
@@ -422,7 +419,8 @@
           </div>
         </div>
         <div class="cta-row" id="ctaSlot"></div>
-        <p class="desc">В такой футболке смм-щик авиасейлс сделал предложение своей жене. Её дизайн родился в момент, когда кот Рамзан остался один на весь день и разнёс всю девелоперскую.</p>
+        <p class="desc" id="descP">В такой футболке смм-щик авиасейлс сделал предложение своей жене. Её дизайн родился в момент, когда кот Рамзан остался один на весь день и разнёс всю девелоперскую.</p>
+        <div class="tape-wrap" aria-label="Раскупили"><div class="tape-box"><div class="tape"><div class="tape-in"><span>РАСКУПИЛИ</span><i></i><span>РАСКУПИЛИ</span><i></i><span>РАСКУПИЛИ</span><i></i><span>РАСКУПИЛИ</span><i></i><span>РАСКУПИЛИ</span><i></i><span>РАСКУПИЛИ</span></div></div></div></div>
         <div class="infos">
           <div class="info"><div class="info-h"><svg class="info-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h16l-1.3 8.1A2 2 0 0 1 16.7 19.3H7.3a2 2 0 0 1-2-1.7L4 9.5Z" fill="#8a8f94"/><path d="M8 9.5c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="#8a8f94" stroke-width="1.5" fill="none"/><path d="M8.5 13.5c1.2.9 2.3.9 3.5 0s2.3-.9 3.5 0" stroke="#4b4b4b" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>Состав и уход</div>
             <p>100% нежнейший хлопок. Не отбеливать и не сушить в сушилке, стирать при 30°, утюжить на деликатном режиме.</p></div>
@@ -748,7 +746,6 @@ $device.addEventListener('click', e => {
 $('fbarBtn').addEventListener('click', e => { if (!ready()) return nudge(); onCta(e.currentTarget); });
 $('docsH').addEventListener('click', () => { const d = $('docs'); d.classList.toggle('open'); $('docsH').setAttribute('aria-expanded', d.classList.contains('open')); });
 $('copySku').addEventListener('click', () => { try { navigator.clipboard.writeText($('sku').textContent).catch(() => {}); } catch (e) {} showSnack('Артикул скопирован', false); });
-$('subForm').addEventListener('submit', e => { e.preventDefault(); showSnack('Подписали — напишем о новинках', false); });
 const CART = location.hostname.endsWith('github.io') || location.protocol === 'file:' ? '../' : null; // cart prototype (Magaz-Gift) lives one level up
 const openCart = () => CART ? (location.href = CART) : showSnack('Тут откроется багаж', false);
 $('snackGo').addEventListener('click', openCart);
