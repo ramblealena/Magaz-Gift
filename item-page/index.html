@@ -88,7 +88,7 @@
   /* ---------- Product info ---------- */
   .body{padding:24px 16px 40px;display:flex;flex-direction:column;gap:24px}
   .name{font-size:23px;line-height:30px;font-weight:700}
-  .price-row{display:flex;align-items:center;gap:8px;margin-top:12px}
+  .price-row{display:flex;align-items:center;gap:8px;margin-top:20px}
   .is-desktop .price-row{gap:12px}
   .price{font-family:var(--brand);font-size:23px;line-height:25px;font-weight:800}
   .stock{height:20px;padding:0 6px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-size:13px;line-height:20px;font-weight:600}
@@ -103,7 +103,7 @@
   .size.on{background:#fff;color:#000;border-color:var(--text)}
   .size.oos{color:#8a8f94;border-color:#8a8f94;cursor:not-allowed;
     background:linear-gradient(to top right,transparent calc(50% - .5px),#8a8f94 calc(50% - .5px),#8a8f94 calc(50% + .5px),transparent calc(50% + .5px))}
-  .guide{display:inline-flex;align-items:center;gap:6px;font-size:15px;line-height:19px;font-weight:700;align-self:flex-start}
+  .guide{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:17px;font-weight:600;align-self:flex-start}   /* Body 3 Semi */
   .colors{display:flex;gap:14.7px}
   .sw{width:44px;height:44px;border-radius:50%;position:relative;transition:transform .1s}
   .sw::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid transparent;transition:border-color .15s}
@@ -122,23 +122,22 @@
   @keyframes spin{to{transform:rotate(360deg)}}
 
   .desc{font-size:17px;line-height:25px}
-  /* model params + article */
-  .model{display:flex;flex-direction:column;gap:8px}
-  .model p{font-size:15px;line-height:22px;color:var(--text)}
-  .article{display:flex;align-items:center;gap:6px;font-size:13px;line-height:17px;color:var(--muted)}
-  .article b{font-weight:400;color:var(--text)}
-  .article button{width:20px;height:20px;display:grid;place-items:center}
-  /* docs accordion */
-  .docs{background:var(--soft);border-radius:20px;padding:16px}
-  .docs-h{width:100%;display:flex;align-items:center;gap:8px;font-size:15px;line-height:19px;font-weight:600;color:var(--text);text-align:left}
+  /* docs + article (PDP / Docs, Article) */
+  .docs-art{display:flex;flex-direction:column;gap:12px}
+  .article{display:flex;align-items:center;gap:6px;font-size:13px;line-height:17px;color:var(--muted)}   /* Body 3 Regular, text/secondary */
+  .article b{font-weight:400;color:var(--muted)}
+  .article button{width:24px;height:24px;border-radius:12px;display:grid;place-items:center}
+  /* docs accordion — no card, plain row */
+  .docs{display:flex;flex-direction:column}
+  .docs-h{width:100%;display:flex;align-items:center;gap:8px;font-size:15px;line-height:19px;font-weight:600;color:var(--text);text-align:left}   /* Body 2 Semi */
   .docs-h span{flex:1}
   .docs-h .chev{transition:transform .25s var(--ease)}
   .docs.open .docs-h .chev{transform:rotate(180deg)}
   .docs-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s var(--ease)}
   .docs.open .docs-b{grid-template-rows:1fr}
   .docs-b>div{overflow:hidden}
-  .docs-b p{padding-top:12px;font-size:15px;line-height:22px;color:var(--text)}
-  .docs-b a{display:inline-block;margin-top:8px;font-size:15px;font-weight:600;color:var(--link);text-decoration:none}
+  .docs-b p{padding-top:8px;font-size:13px;line-height:19px;color:var(--muted)}   /* Body 3 Paragraph */
+  .docs-b a{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:2px 0;font-size:13px;line-height:17px;font-weight:600;color:var(--link);text-decoration:none}   /* Body 3 Semi, text/link */
   /* variant availability */
   .size.na{color:#8a8f94;border-color:#8a8f94;cursor:not-allowed;
     background:linear-gradient(to top right,transparent calc(50% - .5px),#8a8f94 calc(50% - .5px),#8a8f94 calc(50% + .5px),transparent calc(50% + .5px))}
@@ -147,16 +146,8 @@
   .tip{position:absolute;left:0;bottom:calc(100% + 8px);z-index:5;max-width:280px;padding:8px 12px;border-radius:12px;background:#0c73fe;color:var(--text);font-size:13px;line-height:17px;font-weight:600;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .25s var(--ease)}
   .tip.on{opacity:1;transform:none}
   .tip::after{content:"";position:absolute;left:var(--arrow,20px);top:100%;border:6px solid transparent;border-top-color:#0c73fe}
-  /* quantity stepper */
-  .stepper{flex:none;display:flex;align-items:center;gap:4px;height:48px;padding:0 4px}   /* Stepper --Current, Size=S, On Dark */
-  .stepper button{width:32px;height:32px;border-radius:50%;font-size:20px;line-height:1;font-weight:500;display:grid;place-items:center;background:var(--comp2);color:var(--text)}
-  .stepper button[data-plus]{background:var(--blue);color:#fff}
-  .stepper button:disabled{opacity:.3;cursor:not-allowed}
-  .stepper b{min-width:32px;text-align:center;font-size:17px;font-weight:600}
-  .cta-help{font-size:13px;line-height:17px;color:var(--muted);margin-top:-16px}
-  .cta-help:empty{display:none}
   /* salokot price */
-  .salo-row{display:flex;align-items:center;gap:8px;margin-top:12px}
+  .salo-row{display:flex;align-items:center;gap:8px;margin-top:20px}
   .old{font-size:15px;line-height:19px;color:var(--muted);text-decoration:line-through}
   .salo-badge{height:20px;padding:0 6px;border-radius:8px;background:var(--brand-bg);color:var(--link);font-size:13px;line-height:20px;font-weight:600}
   .salo-info{margin-top:12px;padding:12px 16px;border-radius:16px;background:var(--card);font-size:15px;line-height:19px;color:var(--text);display:flex;gap:12px;align-items:flex-start}
@@ -166,7 +157,7 @@
   /* sold out */
   .soldout{display:none;flex-direction:column;gap:16px}
   .is-sold .soldout{display:flex}
-  .is-sold #pickers,.is-sold #ctaSlot,.is-sold #ctaHelp,.is-sold .stock,.is-sold .dock,.is-sold .fbar{display:none!important}
+  .is-sold #pickers,.is-sold #ctaSlot,.is-sold .stock,.is-sold .dock,.is-sold .fbar{display:none!important}
   .so-badge{align-self:flex-start;height:24px;padding:0 8px;border-radius:8px;background:var(--comp2);color:var(--text);font-size:15px;line-height:24px;font-weight:600}
   .soldout p{font-size:15px;line-height:22px;color:var(--text)}
   .sub{padding:20px;border-radius:24px;background:#0c73fe;display:flex;flex-direction:column;gap:12px}
@@ -176,8 +167,8 @@
   .sub button{height:48px;border-radius:16px;background:#fff;color:#0c73fe;font-size:17px;font-weight:600}
   .sub small{font-size:11px;line-height:14px;text-align:center;color:rgba(255,255,255,.75)}
   .infos{display:flex;flex-direction:column;gap:8px}
-  .info{background:var(--soft);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
-  .info-h{display:flex;align-items:center;gap:8px;font-size:15px;line-height:19px;font-weight:600;color:var(--text)}
+  .info{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+  .info-h{display:flex;align-items:center;gap:8px;font-size:15px;line-height:19px;font-weight:700;color:var(--text)}   /* Body 2 Bold */
   .info-ic{flex:none;width:24px;height:24px}
   .info p{font-size:15px;line-height:22px;color:var(--text)}
 
@@ -185,17 +176,17 @@
   .recs{padding:16px 0 48px}
   .recs-h{display:flex;align-items:center;justify-content:space-between;padding:0 16px;margin-bottom:16px}
   .recs-h h2{font-family:var(--brand);font-size:26px;line-height:29px;font-weight:800}
-  .recs-h span{font-size:15px;font-weight:600;color:var(--muted)}
-  .rec-list{display:flex;gap:8px;padding:0 16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
+  .rec-list{display:flex;gap:12px;padding:0 16px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 16px;scrollbar-width:none}
   .rec-list::-webkit-scrollbar{display:none}
   .rec{flex:none;width:164px;scroll-snap-align:start}
   .home-wrap{padding:16px 16px 0;display:flex}
-  .rec .rimg{aspect-ratio:164/205;border-radius:16px;overflow:hidden;background:#2a2b2d}
+  .rec .rimg{aspect-ratio:164/205;border-radius:16px;overflow:hidden;background:var(--card)}
   .rec .rimg img{width:100%;height:100%;object-fit:cover}
-  .rec .rimg.empty{display:grid;place-items:center;background:linear-gradient(160deg,#2a2b2d,#202123)}
+  .rec .rimg.empty{display:grid;place-items:center;background:var(--card)}
   .rec .rimg.empty span{font-size:13px;color:rgba(255,255,255,.35)}
-  .rec-n{margin-top:8px;color:var(--text);font-size:13px;line-height:17px;font-weight:600}
-  .rec-p{font-size:13px;line-height:17px;color:var(--muted)}
+  .rec{display:flex;flex-direction:column;gap:12px}
+  .rec-n{color:var(--text);font-size:15px;line-height:19px;font-weight:600}   /* Body 2 Semi */
+  .rec-p{margin-top:-8px;font-size:15px;line-height:19px;font-weight:600;color:var(--muted)}   /* Price S, text/secondary */
 
   .footer{padding:40px 16px 120px;display:flex;flex-direction:column;align-items:center;gap:14px;font-size:13px;color:var(--muted);border-top:1px solid rgba(255,255,255,.06)}
   .footer a{color:var(--text);text-decoration:none}
@@ -218,10 +209,12 @@
   .is-mobile .cta-row .inline{visibility:hidden}
 
   /* ---------- Snackbar (gift-card motion from Magaz-Gift) ---------- */
-  .snack{position:absolute;left:12px;right:12px;z-index:25;min-height:48px;padding:12px 16px;border-radius:16px;background:#3d3f43;display:flex;align-items:center;gap:10px;font-size:15px;line-height:19px;opacity:0;pointer-events:none;transform-origin:50% 100%}
+  .snack{position:absolute;left:12px;right:12px;z-index:25;padding:12px;border-radius:16px;background:#3d3f43;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:19px;opacity:0;pointer-events:none;transform-origin:50% 100%}   /* Web Snackbar --Current, Actions=1, On dark */
+  .snack .msg{display:flex;align-items:center;gap:12px;padding:0 4px}
   .snack .ok{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ok);display:grid;place-items:center}
-  .snack .go{margin-left:auto;font-weight:600;color:var(--text);opacity:.9}
-  .is-desktop .snack{left:auto;right:40px;width:360px;top:72px;transform-origin:50% 0}
+  .snack .go{height:36px;border-radius:12px;background:var(--comp2);font-size:15px;line-height:19px;font-weight:600;color:var(--text)}   /* Button S Secondary */
+  .snack.plain .go{display:none}
+  .is-desktop .snack{left:auto;right:40px;width:360px;top:72px;bottom:auto!important;transform-origin:50% 0}
 
   /* ---------- Fly to bag ---------- */
   .fly{position:absolute;left:0;top:0;z-index:35;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none}
@@ -233,9 +226,14 @@
   .is-mobile .desk-only{display:none}
   .is-desktop .dmain{display:grid;grid-template-columns:690px 470px;gap:40px;max-width:1280px;margin:0 auto;padding:12px 40px 80px;align-items:start}
   .col{position:sticky;top:var(--stick,84px);display:flex;flex-direction:column;gap:24px;transition:top .2s}
-  .is-desktop .name{font-family:var(--brand);font-size:34px;line-height:37px;font-weight:800}
-  .is-desktop .price{font-size:23px;line-height:25px}
-  .is-desktop .desc{font-size:15px;line-height:21px}
+  .is-desktop .name{font-size:34px;line-height:37px;font-weight:700}   /* Title 1 Bold */
+  .is-desktop .price{font-size:26px;line-height:29px}                  /* Price Brand Desk (Stapel 26) */
+  .is-desktop .old{font-size:23px;line-height:29px;font-weight:600}
+  .is-desktop .name+.price-row,.is-desktop .salo-row{margin-top:24px}
+  .is-desktop .desc{font-size:17px;line-height:25px}
+  .is-desktop .info p{font-size:17px;line-height:25px}
+  .is-desktop .size{width:48px;height:48px}
+  .is-desktop .sw{width:48px;height:48px;margin:1px}
   .dgal{display:flex;flex-direction:column;gap:12px}
   .dgal .ph{border-radius:16px;overflow:hidden;background:#2a2b2d;cursor:zoom-in;position:relative}
   .dgal .ph.hero{aspect-ratio:690/840;border-radius:24px}
@@ -260,8 +258,10 @@
   .is-desktop .recs-h h2{font-size:34px;line-height:37px}
   .is-desktop .rec-list{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 16px;padding:0;overflow:visible}
   .is-desktop .rec{width:auto}
-  .is-desktop .rec .rimg{aspect-ratio:3/4}
-  .is-desktop .rec-n,.is-desktop .rec-p{font-size:15px;line-height:19px}
+    .is-desktop .rec .rimg{aspect-ratio:288/384}
+  .is-desktop .rec{gap:8px}
+  .is-desktop .rec-n{font-size:17px;line-height:22px}            /* Body 1 Semi */
+  .is-desktop .rec-p{margin-top:0;font-size:19px;line-height:25px;font-weight:700}   /* Price M */
   .is-desktop .footer{flex-direction:row;justify-content:space-between;max-width:1280px;margin:0 auto;padding:40px;border:0}
   .is-desktop .footer .links{flex-direction:row;gap:32px}
 
@@ -342,7 +342,7 @@
     <li>Скроллить и смотреть за кнопкой: она плавает, встаёт на место и снова всплывает с мини-превью</li>
     <li>Нажать серую кнопку, потом выбрать размер и цвет и положить в багаж</li>
     <li>Выбрать чёрный — часть размеров закончилась. Выбрать M в синем… нет, M нет нигде; выбрать L, потом белый — размер сбросится с подсказкой</li>
-    <li>После добавления менять количество: до 10 шт. или до остатка</li>
+    <li>После добавления кнопка остаётся прежней — можно положить ещё; в снекбаре «Посмотреть» ведёт в багаж</li>
     <li>Переключатель вверху: обычный покупатель, салокот, «Раскупили»</li>
   </ul>
   <button class="reset" type="button" id="reset">Сбросить</button>
@@ -417,31 +417,29 @@
           </div>
         </div>
         <div class="cta-row" id="ctaSlot"></div>
-        <div class="cta-help" id="ctaHelp"></div>
         <p class="desc">В такой футболке смм-щик авиасейлс сделал предложение своей жене. Её дизайн родился в момент, когда кот Рамзан остался один на весь день и разнёс всю девелоперскую.</p>
-        <div class="model">
-          <p>На модели размер S. Рост 170 см, обхват груди 84 см, талии 64 см, бёдер 92 см</p>
-          <div class="article">Артикул <b id="sku">TSHIRT-K</b><button type="button" id="copySku" aria-label="Скопировать артикул"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="8.5" height="8.5" rx="2" stroke="#8A8F94" stroke-width="1.5"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H10" stroke="#8A8F94" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
-        </div>
         <div class="infos">
           <div class="info"><div class="info-h"><svg class="info-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h16l-1.3 8.1A2 2 0 0 1 16.7 19.3H7.3a2 2 0 0 1-2-1.7L4 9.5Z" fill="#8a8f94"/><path d="M8 9.5c0-2.2 1.8-4 4-4s4 1.8 4 4" stroke="#8a8f94" stroke-width="1.5" fill="none"/><path d="M8.5 13.5c1.2.9 2.3.9 3.5 0s2.3-.9 3.5 0" stroke="#4b4b4b" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>Состав и уход</div>
             <p>100% нежнейший хлопок. Не отбеливать и не сушить в сушилке, стирать при 30°, утюжить на деликатном режиме.</p></div>
           <div class="info"><div class="info-h"><svg class="info-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="#8a8f94" d="M7.5 17a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Zm9 0a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM13 7.25h2.65c1.12 0 2.13.68 2.55 1.73l1.22 3.05c.94.17 1.65.99 1.65 1.97v3.97h-1.62a3 3 0 0 0-5.9.01l-3.1.01a3 3 0 0 0-5.91.01L3 18V7a2 2 0 0 1 2-2h8v2.25ZM13 12h4.79l-.99-2.46a1.25 1.25 0 0 0-1.16-.79H13V12Z"/></svg>Доставка и возврат</div>
             <p>Доставка быстрая, возврат как пойдёт.</p></div>
-          <div class="docs" id="docs"><button class="docs-h" type="button" id="docsH" aria-expanded="false"><svg class="info-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" fill="#8A8F94"/><path d="M14 3v5h5" fill="#5a5e63"/><path d="M8.5 13h7M8.5 16.5h5" stroke="#1d1e20" stroke-width="1.5" stroke-linecap="round"/></svg><span>Документы о соответствии</span><svg class="chev" width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="m7 10 5 5 5-5" stroke="#8A8F94" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            <div class="docs-b"><div><p>Декларация о соответствии ЕАЭС N RU Д-RU.РА01.В.12345/26</p><a href="https://pub.fsa.gov.ru/" target="_blank" rel="noopener">Запись в реестре Росаккредитации ↗</a></div></div></div>
+        </div>
+        <div class="docs-art">
+          <div class="docs" id="docs"><button class="docs-h" type="button" id="docsH" aria-expanded="false"><span>Документы о соответствии</span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="#8A8F94" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <div class="docs-b"><div><p>Декларация о соответствии ЕАЭС N RU Д-RU.РА01.В.12345/26</p><a href="https://pub.fsa.gov.ru/" target="_blank" rel="noopener">Запись в реестре Росаккредитации <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5.5 10.5 10.5 5.5M6.5 5.5h4v4" stroke="#1781f3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></div>
+          <div class="article">Артикул <b id="sku">TSHIRT-K</b><button type="button" id="copySku" aria-label="Скопировать артикул"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="8.5" height="8.5" rx="2" stroke="#8A8F94" stroke-width="1.5"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H10" stroke="#8A8F94" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
         </div>
       </div>
     </div>
 
     <section class="recs" id="recs">
-      <div class="recs-h"><h2>Популярный шмот</h2><span class="mobile-only">Все →</span></div>
+      <div class="recs-h"><h2>Популярный шмот</h2></div>
       <div class="rec-list" id="recList"></div>
       <div class="home-wrap mobile-only"><button class="btn" type="button" id="toHome">На главную</button></div>
     </section>
 
     <footer class="footer" id="footer">
-      <div class="links"><a href="#">FAQ</a><a href="#">Связаться с нами</a><a href="#">Доставка и возвраты</a><a href="#">Условия продажи</a><a href="#">Политика конфиденциальности</a></div>
+      <div class="links"><a href="#">FAQ</a><a href="#">Связаться с нами</a><a href="#">Доставка и возвраты</a><a href="#">Юридические документы</a></div>
       <div>Авиасейлс © 2007–2026</div>
     </footer>
   </div>
@@ -455,7 +453,7 @@
     <button class="btn off" type="button" id="fbarBtn">Выбрать</button>
   </div>
 
-  <div class="snack" id="snack" role="status"><span class="ok"><svg width="12" height="12" viewBox="0 0 12 12"><path d="m2.5 6.2 2.3 2.3 4.7-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="snackText">Добавили в багаж</span><button class="go" type="button" id="snackGo">В багаж</button></div>
+  <div class="snack" id="snack" role="status"><div class="msg"><span class="ok"><svg width="12" height="12" viewBox="0 0 12 12"><path d="m2.5 6.2 2.3 2.3 4.7-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span id="snackText">Добавили в багаж</span></div><button class="go" type="button" id="snackGo">Посмотреть</button></div>
 
   <!-- Lightbox -->
   <div class="lb" id="lb" aria-modal="true" role="dialog">
@@ -474,16 +472,15 @@
 <script>
 /* ================= Data ================= */
 const PHOTOS = Array.from({length: 9}, (_, i) => `assets/p${i}.jpg`);
-const SIZES = ['XS','S','M','L','XL','XXL'];
+const SIZES = ['XS','S','M','L','XL'];
 const COLORS = [['Синий','#0c73fe','BLUE','синем'],['Чёрный','#000000','BLACK','чёрном'],['Белый','#ffffff','WHITE','белом'],['Серый','#848f9d','GREY','сером']];
-/* Stock per variant (colour + size) — demo numbers. M is out everywhere, black has no S/L, white has no L/XXL */
+/* Stock per variant (colour + size) — demo numbers. M is out everywhere, black has no S/L, white has no L */
 const STOCK = {
-  'Синий':  {XS:3, S:5, M:0, L:14, XL:2, XXL:6},
-  'Чёрный': {XS:2, S:0, M:0, L:0,  XL:3, XXL:1},
-  'Белый':  {XS:1, S:2, M:0, L:0,  XL:2, XXL:0},
-  'Серый':  {XS:0, S:1, M:0, L:2,  XL:0, XXL:1},
+  'Синий':  {XS:3, S:5, M:0, L:14, XL:2},
+  'Чёрный': {XS:2, S:0, M:0, L:0,  XL:3},
+  'Белый':  {XS:1, S:2, M:0, L:0,  XL:2},
+  'Серый':  {XS:0, S:1, M:0, L:2,  XL:0},
 };
-const MAX_PER_VARIANT = 10;   // TZ: no more than 10 of one variant per order
 const stockOf = (c, sz) => (STOCK[c] || {})[sz] || 0;
 /* Recommendations — names and prices from «Товарная таблица» (Google Sheets, sheet «Общая по товарам»).
    The T-shirt is this page's item, so it is not repeated. img: put the photo into assets/recs/ and set its path. */
@@ -583,8 +580,6 @@ function showTip(text, anchor) {
 }
 const ready = () => !!(state.size && state.color);
 const vkey = () => state.color + '|' + state.size;
-const qty = () => ready() ? (state.cart[vkey()] || 0) : 0;
-const maxQty = () => Math.min(stockOf(state.color, state.size), MAX_PER_VARIANT);
 const total = () => Object.values(state.cart).reduce((a, b) => a + b, 0);
 
 function ctaLabel() {
@@ -606,20 +601,13 @@ function syncPickers() {
   syncCta();
 }
 const SHARE = '<button class="sq" type="button" data-share aria-label="Поделиться"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v6.5A2.5 2.5 0 0 0 7.5 21h9a2.5 2.5 0 0 0 2.5-2.5V12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
-/* CTA: button before adding; after adding — quantity stepper + «Перейти в багаж» */
+/* CTA: stays the same after adding — active, with the chosen params; quantity is changed in the bag */
 function syncCta() {
-  const q = qty();
-  const main = q > 0
-    ? `<div class="stepper"><button type="button" data-minus aria-label="Меньше">−</button><b>${q}</b><button type="button" data-plus aria-label="Больше" ${q >= maxQty() ? 'disabled' : ''}>+</button></div><button class="btn done" type="button" data-go>Перейти в багаж</button>`
-    : `<button class="btn ${ready() ? '' : 'off'}" type="button" data-cta>${state.busy ? '<span class="spinner"></span>' : ctaLabel()}</button>`;
+  const main = `<button class="btn ${ready() ? '' : 'off'}" type="button" data-cta>${state.busy ? '<span class="spinner"></span>' : ctaLabel()}</button>`;
   $slot.innerHTML = main + SHARE; [...$slot.children].forEach(c => c.classList.add('inline'));
   $dock.innerHTML = main + SHARE;
   const fb = $('fbarBtn'); fb.classList.toggle('off', !ready());
-  fb.innerHTML = state.busy ? '<span class="spinner"></span>' : !ready() ? 'Выбрать' : q > 0 ? `В багаже · ${q}` : 'В багаж';
-  const help = [];
-  if (q > 0 && q >= maxQty()) help.push(maxQty() < MAX_PER_VARIANT ? 'Больше нет в наличии' : 'Больше нельзя — максимум 10 шт. одного варианта в заказе');
-  if (q > 1 && state.scenario === 'salo') help.push('1 шт. по салоцене, остальные — по полной цене');
-  $('ctaHelp').textContent = help.join(' · ');
+  fb.innerHTML = state.busy ? '<span class="spinner"></span>' : !ready() ? 'Выбрать' : 'В багаж';
 }
 
 /* recs */
@@ -742,14 +730,11 @@ new ResizeObserver(() => { onScroll(false); updateStick(); }).observe($('infoBlo
 /* ================= CTA actions ================= */
 /* one delegated handler: inline CTA and the floating dock are re-rendered on every change */
 $device.addEventListener('click', e => {
-  const t = e.target.closest('[data-cta],[data-minus],[data-plus],[data-go],[data-share]'); if (!t) return;
+  const t = e.target.closest('[data-cta],[data-share]'); if (!t) return;
   if (t.hasAttribute('data-cta')) onCta(t);
-  else if (t.hasAttribute('data-minus')) changeQty(-1);
-  else if (t.hasAttribute('data-plus')) changeQty(1);
-  else if (t.hasAttribute('data-go')) openCart();
   else if (t.hasAttribute('data-share')) showSnack('Ссылка скопирована', false);
 });
-$('fbarBtn').addEventListener('click', e => { if (!ready()) return nudge(); if (qty() > 0) return openCart(); onCta(e.currentTarget); });
+$('fbarBtn').addEventListener('click', e => { if (!ready()) return nudge(); onCta(e.currentTarget); });
 $('docsH').addEventListener('click', () => { const d = $('docs'); d.classList.toggle('open'); $('docsH').setAttribute('aria-expanded', d.classList.contains('open')); });
 $('copySku').addEventListener('click', () => { try { navigator.clipboard.writeText($('sku').textContent).catch(() => {}); } catch (e) {} showSnack('Артикул скопирован', false); });
 $('subForm').addEventListener('submit', e => { e.preventDefault(); showSnack('Подписали — напишем о новинках', false); });
@@ -764,13 +749,7 @@ function onCta(btn) {
   if (!ready()) return nudge();
   const from = dRect(btn);
   state.busy = true; syncCta();
-  setTimeout(() => { state.busy = false; state.cart[vkey()] = 1; syncCta(); flyToBag(from); }, 380);
-}
-function changeQty(d) {
-  const q = qty() + d;
-  if (q > maxQty()) return;
-  if (q <= 0) delete state.cart[vkey()]; else state.cart[vkey()] = q;
-  syncCta(); updateBadge(d > 0);
+  setTimeout(() => { state.busy = false; state.cart[vkey()] = (state.cart[vkey()] || 0) + 1; syncCta(); flyToBag(from); }, 380);
 }
 /* tap on the grey button: scroll to pickers, shake the empty groups, show hints */
 function nudge() {
@@ -828,7 +807,7 @@ function placeSnack() {
   $snack.style.top = ''; $snack.style.bottom = (H - (visibleBar ? Math.min(rest, barTop) : H - 12) + 8) + 'px';
 }
 function showSnack(text, go) {
-  $('snackText').textContent = text; $('snackGo').style.display = go ? '' : 'none';
+  $('snackText').textContent = text; $snack.classList.toggle('plain', !go);
   placeSnack(); clearTimeout(snackTimer); if (snackAnim) snackAnim.cancel();
   $snack.style.pointerEvents = 'auto';
   snackAnim = $snack.animate([GIFT_HIDDEN, GIFT_SHOWN], {duration: DURATION * 1.3, easing: EASE, fill: 'forwards'});
