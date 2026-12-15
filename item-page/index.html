@@ -221,7 +221,7 @@
   .is-desktop .snack{left:auto;right:40px;width:360px;top:72px;bottom:auto!important;transform-origin:50% 0}
 
   /* ---------- Fly to bag ---------- */
-  .fly{position:absolute;left:0;top:0;z-index:35;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none}
+  .fly{position:absolute;left:0;top:0;z-index:35;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:12px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5);pointer-events:none}
   .fly img{width:100%;height:100%;object-fit:cover}
 
   /* ---------- Desktop layout ---------- */
@@ -796,7 +796,7 @@ function flyToBag(from) {
   for (let i = 0; i <= N; i++) {
     const o = i / N, t = ease(Math.max(0, (o - .14) / .86));   // first 14%: pop, then the eased arc
     const x = (1-t)*(1-t)*x0 + 2*(1-t)*t*cx + t*t*x1, y = (1-t)*(1-t)*y0 + 2*(1-t)*t*cy + t*t*y1;
-    const pop = Math.min(1, o / .14), s = o < .14 ? .6 + .4 * pop : 1 - .45 * t;   // 48×48 preview, slightly shrinks into the bag
+    const pop = Math.min(1, o / .14), s = o < .14 ? .6 + .4 * pop : 1 - .45 * t;   // 56×56 preview, slightly shrinks into the bag
     frames.push({offset: o, transform: `translate(${x}px,${y}px) scale(${s}) rotate(${-12 * t}deg)`, opacity: o < .14 ? pop : (t > .92 ? 1 - (t - .92) / .08 : 1)});
   }
   const a = fly.animate(frames, {duration: FLY_DURATION, easing: 'linear', fill: 'forwards'});
