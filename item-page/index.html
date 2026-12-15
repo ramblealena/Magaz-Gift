@@ -229,7 +229,7 @@
   .is-desktop .mobile-only{display:none}
   .is-mobile .desk-only{display:none}
   .is-desktop .dmain{display:grid;grid-template-columns:690px 470px;gap:40px;max-width:1280px;margin:0 auto;padding:12px 40px 80px;align-items:start}
-  .col{position:sticky;top:var(--stick,84px);display:flex;flex-direction:column;gap:24px;transition:top .2s}
+  .col{position:sticky;top:var(--stick,84px);display:flex;flex-direction:column;gap:24px;transition:top .45s var(--ease)}
   .is-desktop .name{font-size:34px;line-height:37px;font-weight:700}   /* Title 1 Bold */
   .is-desktop .price{font-size:26px;line-height:29px}                  /* Price Brand Desk (Stapel 26) */
   .is-desktop .old{font-size:23px;line-height:29px;font-weight:600}
@@ -651,11 +651,18 @@ function setT(i) { const n = PHOTOS.length; state.tIndex = (i + n) % n;
   document.querySelectorAll('.tthumb').forEach((b, j) => b.classList.toggle('on', j === state.tIndex)); }
 
 /* sticky info column: sticks to top; if taller than the viewport, sticks by its bottom edge */
+let stickOverride = null;   // set by nudge(): shifts the sticky column so the pickers are visible
 function updateStick() {
   const col = $('col'); if (!isDesk()) return;
   const head = 60, vh = $app.clientHeight, h = col.offsetHeight;
-  col.style.setProperty('--stick', Math.min(head + 24, vh - h - 24) + 'px');
+  const base = Math.min(head + 24, vh - h - 24);
+  col.style.setProperty('--stick', (stickOverride != null ? Math.max(base, stickOverride) : base) + 'px');
 }
+/* scrolling down after a nudge lets the column glide back to its usual bottom-sticky place */
+let lastTop = 0;
+$app.addEventListener('scroll', () => { const t = $app.scrollTop;
+  if (stickOverride != null && t > lastTop + 2) { stickOverride = null; updateStick(); }
+  lastTop = t; }, {passive: true});
 
 /* ================= Mode switch (from Magaz-Gift) ================= */
 const $info = $('infoBlock'), $body = $('body'), $col = $('col');
@@ -756,13 +763,23 @@ function onCta(btn) {
 }
 /* tap on the grey button: scroll to pickers, shake the empty groups, show hints */
 function nudge() {
-  const target = (!state.size ? $('gSize') : $('gColor'));
+  if (isDesk()) return nudgeDesk();
   const top = $app.scrollTop + (dRect($('pickers')).y - dRect($app).y) - (isDesk() ? 90 : 64);
   const inView = (() => { const r = dRect($('pickers')); return r.y > 50 && r.y + r.h < $device.offsetHeight - 80; })();
   if (!inView) $app.scrollTo({top, behavior: 'smooth'});
   setTimeout(() => {
     [['gSize', state.size], ['gColor', state.color]].forEach(([id, v]) => { if (!v) { const g = $(id); g.classList.add('need'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); } });
   }, inView ? 0 : 380);
+}
+
+/* desktop: the pickers live in the sticky column — move the column, not the page (gallery) */
+function nudgeDesk() {
+  const head = 60, r = dRect($('pickers')), c = dRect($('col'));
+  const hidden = r.y < head + 8 || r.y + r.h > $app.clientHeight - 8;
+  if (hidden) { stickOverride = head + 24 - (r.y - c.y); updateStick(); }
+  setTimeout(() => {
+    [['gSize', state.size], ['gColor', state.color]].forEach(([id, v]) => { if (!v) { const g = $(id); g.classList.add('need'); g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake'); } });
+  }, hidden ? 450 : 0);
 }
 
 /* Fly-to-bag: the item photo pops out of the button and arcs into the bag */
