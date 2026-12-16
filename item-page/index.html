@@ -105,7 +105,7 @@
   .guide{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:17px;font-weight:600;align-self:flex-start}   /* Body 3 Semi */
   .colors{display:flex;gap:14.7px}
   /* Product / Color Swatch: 44 frame, 42 circle with 1px white-40% inner stroke;
-     Selected — 39.3 circle with 3px white ring outside; Sold out — circle at 70% + text/secondary diagonal */
+     Selected — 39.3 circle with 3px white ring outside; Sold out — circle at 30% + text/secondary diagonal */
   .sw{width:44px;height:44px;position:relative;transition:transform .1s}
   .sw::after{content:"";position:absolute;inset:1px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);transition:inset .15s var(--ease),box-shadow .15s}
   .sw.on::after{inset:2.36px;box-shadow:0 0 0 3px #fff}
@@ -143,7 +143,7 @@
   .size.na{color:#5a5c5f;border-color:#5a5c5f;background:none;cursor:not-allowed}   /* text/disabled */
   .size.na::before{content:"";position:absolute;left:2px;top:44px;width:59.48px;height:1px;background:#5a5c5f;transform-origin:0 0;transform:rotate(-50deg)}
   .is-desktop .size.na::before{left:-1px;top:47px;width:67.88px;transform:rotate(-45deg)}
-  .sw.na::after{opacity:.7}
+  .sw.na::after{opacity:.3}   /* Sold out: circle at 30% (Product / Color Swatch) */
   .sw.na::before{content:"";position:absolute;z-index:1;left:4px;top:42px;width:54px;height:1px;background:var(--muted);transform-origin:0 0;transform:rotate(-50deg)}
   .is-desktop .sw.na::before{left:4.55px;top:47.73px;width:61.36px}
   .sizes-wrap{position:relative}
