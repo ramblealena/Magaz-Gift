@@ -209,7 +209,7 @@
   .is-mobile .cta-row .inline{visibility:hidden}
 
   /* ---------- Snackbar (gift-card motion from Magaz-Gift) ---------- */
-  .snack{position:absolute;left:12px;right:12px;z-index:25;padding:12px;border-radius:16px;background:#3d3f43;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:19px;opacity:0;pointer-events:none;transform-origin:50% 100%}   /* Web Snackbar --Current, Actions=1, On dark */
+  .snack{position:absolute;left:12px;right:12px;z-index:40;padding:12px;border-radius:16px;background:#3d3f43;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:19px;opacity:0;pointer-events:none;transform-origin:50% 100%}   /* Web Snackbar --Current, Actions=1, On dark */
   .snack .msg{display:flex;align-items:center;gap:12px;padding:0 4px}
   .snack .ok{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ok);display:grid;place-items:center}
   .snack .go{height:36px;border-radius:12px;background:var(--comp2);font-size:15px;line-height:19px;font-weight:600;color:var(--text)}   /* Button S Secondary */
@@ -819,13 +819,10 @@ function landInBag() {
 
 /* Snackbar uses the gift-card entrance from Magaz-Gift */
 let snackTimer = 0, snackAnim = null;
+/* mobile: the snackbar always sits at the bottom of the screen (12px), over the button panel */
 function placeSnack() {
   if (isDesk()) { $snack.style.top = ''; $snack.style.bottom = ''; return; }
-  const H = $device.offsetHeight, rest = restTop();
-  const slot = dRect($slot);
-  const barTop = barState === 'preview' ? rest : Math.min(rest, slot.y - PAD);
-  const visibleBar = barState === 'preview' || barTop < H;
-  $snack.style.top = ''; $snack.style.bottom = (H - (visibleBar ? Math.min(rest, barTop) : H - 12) + 8) + 'px';
+  $snack.style.top = ''; $snack.style.bottom = '12px';
 }
 function showSnack(text, go, icon = true) {
   $('snackText').textContent = text; $snack.classList.toggle('plain', !go); $snack.classList.toggle('noicon', !icon);
