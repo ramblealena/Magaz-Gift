@@ -214,6 +214,7 @@
   .snack .ok{flex:none;width:20px;height:20px;border-radius:50%;background:var(--ok);display:grid;place-items:center}
   .snack .go{height:36px;border-radius:12px;background:var(--comp2);font-size:15px;line-height:19px;font-weight:600;color:var(--text)}   /* Button S Secondary */
   .snack.plain .go{display:none}
+  .snack.noicon .ok{display:none}   /* limit snackbar: text only */
   .is-desktop .snack{left:auto;right:40px;width:360px;top:72px;bottom:auto!important;transform-origin:50% 0}
 
   /* ---------- Fly to bag ---------- */
@@ -345,6 +346,7 @@
     <li>Нажать серую кнопку, потом выбрать размер и цвет и положить в багаж</li>
     <li>Выбрать чёрный — часть размеров закончилась. Выбрать M в синем… нет, M нет нигде; выбрать L, потом белый — размер сбросится с подсказкой</li>
     <li>После добавления кнопка остаётся прежней — можно положить ещё; в снекбаре «Посмотреть» ведёт в багаж</li>
+    <li>Больше 10 шт. одного варианта положить нельзя: попробуй нажать «Добавить в багаж» ещё раз — снекбар ответит (7 фраз по кругу)</li>
     <li>Переключатель вверху: обычный покупатель, салокот, «Раскупили» (лента вместо цены, параметров и кнопки — потяни её мышкой или ткни пальцем)</li>
   </ul>
   <button class="reset" type="button" id="reset">Сбросить</button>
@@ -746,9 +748,16 @@ $('snackGo').addEventListener('click', openCart);
 $('toHome').addEventListener('click', () => showSnack('Тут откроется главная', false));
 $('fontOk').addEventListener('click', () => document.querySelector('.fontnote').classList.add('gone'));
 
+/* No more than 10 of one variant (colour + size) in the bag. Each extra tap on this page shows
+   the next line of a running joke, without icon or button; after the 7th it starts over. */
+const MAX_PER_VARIANT = 10;
+const LIMIT_JOKES = ['Больше 10 штук в багаж нельзя.', 'Десять. Ни одной больше.', 'А вы настойчивые.',
+  'Кажется, между нами что-то происходит.', 'М-м-м… Мне начинает нравиться. Нажми ещё.', 'Ох…', 'Всё, нам пора остановиться.'];
+let limitTaps = 0;
 function onCta(btn) {
   if (state.busy) return;
   if (!ready()) return nudge();
+  if ((state.cart[vkey()] || 0) >= MAX_PER_VARIANT) { showSnack(LIMIT_JOKES[limitTaps++ % LIMIT_JOKES.length], false, false); return; }
   const from = dRect(btn);
   state.busy = true; syncCta();
   setTimeout(() => { state.busy = false; state.cart[vkey()] = (state.cart[vkey()] || 0) + 1; syncCta(); flyToBag(from); }, 380);
@@ -818,8 +827,8 @@ function placeSnack() {
   const visibleBar = barState === 'preview' || barTop < H;
   $snack.style.top = ''; $snack.style.bottom = (H - (visibleBar ? Math.min(rest, barTop) : H - 12) + 8) + 'px';
 }
-function showSnack(text, go) {
-  $('snackText').textContent = text; $snack.classList.toggle('plain', !go);
+function showSnack(text, go, icon = true) {
+  $('snackText').textContent = text; $snack.classList.toggle('plain', !go); $snack.classList.toggle('noicon', !icon);
   placeSnack(); clearTimeout(snackTimer); if (snackAnim) snackAnim.cancel();
   $snack.style.pointerEvents = 'auto';
   snackAnim = $snack.animate([GIFT_HIDDEN, GIFT_SHOWN], {duration: DURATION * 1.3, easing: EASE, fill: 'forwards'});
