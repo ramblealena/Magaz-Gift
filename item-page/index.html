@@ -397,9 +397,9 @@
       <div id="infoBlock">
         <div>
           <h1 class="name">Унисекс сорочка горловая хлопок бумага короткое лево длинное право не брак</h1>
-          <div class="price-row"><span class="price">8490 ₽</span><span class="stock" id="stock" hidden></span></div>
+          <div class="price-row"><span class="price">8 490 ₽</span><span class="stock" id="stock" hidden></span></div>
           <div class="salo">
-            <div class="salo-row"><span class="price flag">7 490 ₽</span><span class="old">8 490 ₽</span></div>
+            <div class="salo-row"><span class="price flag">7 490 ₽</span><span class="old">8 490 ₽</span></div>
           </div>
         </div>
         <div class="pickers" id="pickers" style="display:flex;flex-direction:column;gap:20px">
@@ -448,7 +448,7 @@
   <!-- floating preview bar (after CTA scrolled above) -->
   <div class="fbar" id="fbar">
     <img class="fthumb" src="assets/p0.jpg" alt="">
-    <div class="finfo"><div class="fname">Унисекс сорочка горловая хлопок бумага короткое лево длинное право не брак</div><div class="fprice" id="fprice">8490 ₽</div></div>
+    <div class="finfo"><div class="fname">Унисекс сорочка горловая хлопок бумага короткое лево длинное право не брак</div><div class="fprice" id="fprice">8 490 ₽</div></div>
     <button class="btn off" type="button" id="fbarBtn">Выбрать</button>
   </div>
 
@@ -484,12 +484,12 @@ const stockOf = (c, sz) => (STOCK[c] || {})[sz] || 0;
 /* Recommendations — names and prices from «Товарная таблица» (Google Sheets, sheet «Общая по товарам»).
    The T-shirt is this page's item, so it is not repeated. img: put the photo into assets/recs/ and set its path. */
 const RECS = [
-  {name: 'Накидка на туловище с карманом для головы хит Авиа продажи', price: '10 490 ₽', img: null}, // Худи с капюшоном с карманами
-  {name: 'Одежда карман на ноги тепло ходить летать Авиа продажи', price: '10 990 ₽', img: null},     // Штаны с карманами
-  {name: 'Мешок на тело без рук в кармане на молнии Авиа продажи', price: '10 990 ₽', img: null},      // Жилетка с карманами
-  {name: 'Мешок с карманами тканевый компактный Авиа продажи', price: '7 490 ₽', img: null},           // Сумка с карманами
-  {name: 'Чехлы для ступней тканевые гламур карманные пятки Авиа продажи', price: '2 590 ₽', img: null}, // Набор из 2 пар носков
-  {name: 'Ткань попная прикрыть унисекс срам карманом хлопчатая бумага 100% Авиа продажи', price: '3 490 ₽', img: null}, // Набор из 2 шт. трусов
+  {name: 'Накидка на туловище с карманом для головы хит Авиа продажи', price: '10 490 ₽', img: null}, // Худи с капюшоном с карманами
+  {name: 'Одежда карман на ноги тепло ходить летать Авиа продажи', price: '10 990 ₽', img: null},     // Штаны с карманами
+  {name: 'Мешок на тело без рук в кармане на молнии Авиа продажи', price: '10 990 ₽', img: null},      // Жилетка с карманами
+  {name: 'Мешок с карманами тканевый компактный Авиа продажи', price: '7 490 ₽', img: null},           // Сумка с карманами
+  {name: 'Чехлы для ступней тканевые гламур карманные пятки Авиа продажи', price: '2 590 ₽', img: null}, // Набор из 2 пар носков
+  {name: 'Ткань попная прикрыть унисекс срам карманом хлопчатая бумага 100% Авиа продажи', price: '3 490 ₽', img: null}, // Набор из 2 шт. трусов
 ];
 
 /* Motion — reused from Magaz-Gift (gift card appearance) */
@@ -590,7 +590,7 @@ function syncPickers() {
   [...$sizes.children].forEach(b => { b.classList.toggle('on', b.dataset.size === state.size); b.classList.toggle('na', !sizeAvail(b.dataset.size)); });
   [...$colors.children].forEach(b => { b.classList.toggle('on', b.title === state.color); b.classList.toggle('na', !colorAvail(b.title)); b.disabled = !colorHasAny(b.title); });
   const params = [state.size, state.color && state.color.toLowerCase()].filter(Boolean).join(', ');
-  $('fprice').textContent = (state.scenario === 'salo' ? '7 490 ₽' : '8490 ₽') + (params ? ' · ' + params : '');
+  $('fprice').textContent = (state.scenario === 'salo' ? '7 490 ₽' : '8 490 ₽') + (params ? ' · ' + params : '');
   $('sku').textContent = 'TSHIRT-K' + (state.color ? '-' + colorMeta(state.color)[2] : '') + (state.size ? '-' + state.size : '');
   const left = ready() ? stockOf(state.color, state.size) : 0, $st = $('stock');
   $st.hidden = !(ready() && left <= 3); $st.textContent = `Осталось ${left} шт`;

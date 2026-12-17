@@ -286,7 +286,7 @@
             </svg></div>
             <div class="gift-text">
               <div class="gift-title"><span class="only-m">Вам подарочек от Авиасейлс</span><span class="only-d">Подарок от Авиасейлс</span></div>
-              <div class="gift-sub"><span class="only-m">за покупку от 20&nbsp;000&nbsp;₽!</span><span class="only-d">Положим к заказу от 20&nbsp;000&nbsp;₽.<br>Что внутри — сюрприз</span></div>
+              <div class="gift-sub"><span class="only-m">за покупку от 20&#8239;000&nbsp;₽!</span><span class="only-d">Положим к заказу от 20&#8239;000&nbsp;₽.<br>Что внутри — сюрприз</span></div>
             </div>
           </div>
         </div>
@@ -297,7 +297,7 @@
           <div class="sum-card sum-head">
             <div class="sum-head-in">
               <span class="sum-title">Итого</span>
-              <span class="sum-total" id="sumTotal">15 000 ₽</span>
+              <span class="sum-total" id="sumTotal">15 000 ₽</span>
             </div>
           </div>
           <div class="sum-div" aria-hidden="true"></div>
@@ -345,7 +345,7 @@
     <div class="bar-row" id="barRow">
       <span class="bar-label">Итого</span>
       <span class="bar-line"></span>
-      <span class="bar-total" id="barTotal">15 000 ₽</span>
+      <span class="bar-total" id="barTotal">15 000 ₽</span>
     </div>
     <button class="cta" type="button" tabindex="-1">Оформить багаж</button>
   </div>
@@ -353,7 +353,7 @@
 </div>
 
 <div class="hint">
-  <b>Прототип.</b> «+» на карточке: от 20&nbsp;000&nbsp;₽ появляется подарок. Добавь пару товаров, и саммари станет стики.<br>
+  <b>Прототип.</b> «+» на карточке: от 20&#8239;000&nbsp;₽ появляется подарок. Добавь пару товаров, и саммари станет стики.<br>
   Промокод: <code>AVIASALES</code> даёт −10%, любой другой код вернёт ошибку.<br>
   <button class="reset" id="reset" type="button">Сбросить корзину</button>
 </div>
@@ -380,7 +380,7 @@
             <svg width="14" height="14" viewBox="0 0 14 14"><path d="M2 7h10M7 2v10" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
           </button>
         </div>
-        <span class="price">5 000 ₽</span>
+        <span class="price">5 000 ₽</span>
       </div>
     </div>
   </div>
@@ -414,7 +414,7 @@ const $promo = $('promo'), $promoLink = $('promoLink'), $promoForm = $('promoFor
 const $input = $('promoInput'), $pbtn = $('promoBtn'), $caption = $('promoCaption');
 const tpl = $('cardTpl');
 
-const fmt = n => n.toLocaleString('ru-RU').replace(/ |\s/g, ' ') + ' ₽';
+const fmt = n => n.toLocaleString('ru-RU').replace(/[\s\u00a0\u202f]/g, '\u202f') + ' ₽';
 const plural = n => { const a = n % 10, b = n % 100;
   if (a === 1 && b !== 11) return 'вещь';
   if (a >= 2 && a <= 4 && (b < 12 || b > 14)) return 'вещи';
