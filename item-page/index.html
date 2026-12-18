@@ -582,9 +582,9 @@ const vkey = () => state.color + '|' + state.size;
 const total = () => Object.values(state.cart).reduce((a, b) => a + b, 0);
 
 function ctaLabel() {
-  if (!state.size && !state.color) return 'Выбери размер и цвет';
-  if (!state.size) return 'Выбери размер';
-  if (!state.color) return 'Выбери цвет';
+  if (!state.size && !state.color) return 'Выбрать размер и цвет';
+  if (!state.size) return 'Выбрать размер';
+  if (!state.color) return 'Выбрать цвет';
   return 'Добавить в багаж';
 }
 function syncPickers() {
