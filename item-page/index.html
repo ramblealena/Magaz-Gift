@@ -116,7 +116,7 @@
   .cta-row{display:flex;gap:8px;height:48px}
   .btn{flex:1;min-width:0;height:48px;border-radius:16px;background:var(--accent);color:var(--text);font-size:17px;line-height:22px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:0 16px;transition:background .2s,color .2s,transform .1s}
   .btn:active{transform:scale(.98)}
-  .btn.off{background:rgba(250,116,45,.38);color:rgba(255,255,255,.55)}
+  /* nothing chosen yet: the button stays active and looks the same — «Выбрать …», a tap leads to the params */
   .btn.done{background:var(--comp2)}
   .sq{flex:none;width:48px;height:48px;border-radius:16px;background:var(--comp2);display:grid;place-items:center}
   .spinner{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:var(--text);animation:spin .8s linear infinite}
@@ -345,7 +345,7 @@
     <li>Листать фото свайпом или мышкой</li>
     <li>Тап по фото — просмотр, двойной клик/тап или щипок — зум, свайп вниз — закрыть</li>
     <li>Скроллить и смотреть за кнопкой: она плавает, встаёт на место и снова всплывает с мини-превью</li>
-    <li>Нажать серую кнопку, потом выбрать размер и цвет и положить в багаж</li>
+    <li>Нажать «Выбрать размер и цвет», потом выбрать размер и цвет и положить в багаж</li>
     <li>Выбрать чёрный — часть размеров закончилась. Выбрать M в синем… нет, M нет нигде; выбрать L, потом белый — размер сбросится с подсказкой</li>
     <li>После добавления кнопка остаётся прежней — можно положить ещё; в снекбаре «Посмотреть» ведёт в багаж</li>
     <li>Больше 10 шт. одного варианта положить нельзя: попробуй нажать «Добавить в багаж» ещё раз — снекбар ответит (7 фраз по кругу)</li>
