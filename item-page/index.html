@@ -163,6 +163,14 @@
   .is-sold #pickers,.is-sold #ctaSlot,.is-sold .salo,.is-sold .dock,.is-sold .fbar,.is-sold .price-row .price:not(.sold-word),.is-sold .stock{display:none!important}
   .sold-word{display:none;color:var(--muted)}
   .is-sold .sold-word{display:inline!important}
+  /* desktop share: dropdown under the share button (PDP / Share menu). Mobile uses the system share sheet */
+  .cta-row{position:relative}
+  .share-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:264px;padding:8px;border-radius:12px;background:var(--chip);border:1px solid #5a5c5f;box-shadow:0 8px 24px rgba(0,0,0,.24);
+    opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity .15s,transform .2s var(--ease)}
+  .share-menu.on{opacity:1;transform:none;pointer-events:auto}
+  .share-menu button{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 12px;border-radius:8px;color:var(--text);font-size:15px;line-height:19px;text-align:left;transition:background .15s}
+  .share-menu button:hover,.share-menu button:focus-visible{background:#5a5c5f;outline:none}
+  .share-menu svg{flex:none;width:24px;height:24px;color:var(--muted)}
   /* copy SKU: Tooltip --Current (UI Kit) above the copy button, «Скопировали» */
   .article{position:relative}
   .copy-tip{position:absolute;right:-32px;bottom:calc(100% + 4px);z-index:5;white-space:nowrap;padding:8px 12px;border-radius:8px;background:#5a5c5f;color:#fff;font-size:13px;line-height:17px;font-weight:600;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .25s var(--ease)}
@@ -738,8 +746,42 @@ new ResizeObserver(() => { onScroll(false); updateStick(); }).observe($('infoBlo
 $device.addEventListener('click', e => {
   const t = e.target.closest('[data-cta],[data-share]'); if (!t) return;
   if (t.hasAttribute('data-cta')) onCta(t);
-  else if (t.hasAttribute('data-share')) showSnack('Ссылка скопирована', false);
+  else if (t.hasAttribute('data-share')) onShare(t);
 });
+/* ================= Share ================= */
+/* mobile: system share sheet; desktop: dropdown «Скопировать ссылку / ВКонтакте / Телеграм» */
+const SHARE_URL = () => location.href.split('#')[0];
+const SHARE_TITLE = () => document.querySelector('.name')?.textContent.trim() || document.title;
+const ICONS = {
+  link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.2-1.2"/></svg>',
+  vk: '<svg viewBox="0 0 24 24"><path transform="translate(4 4)" fill="currentColor" fill-rule="evenodd" d="M1.12 1.12C0 2.25 0 4.06 0 7.68v.64c0 3.62 0 5.43 1.12 6.56C2.25 16 4.06 16 7.68 16h.64c3.62 0 5.43 0 6.56-1.12C16 13.75 16 11.94 16 8.32v-.64c0-3.62 0-5.43-1.12-6.56C13.75 0 11.94 0 8.32 0h-.64C4.06 0 2.25 0 1.12 1.12ZM2.7 4.87c.09 4.16 2.17 6.66 5.81 6.66h.21V9.15c1.34.13 2.35 1.11 2.76 2.38h1.89c-.52-1.9-1.89-2.94-2.74-3.34.85-.49 2.05-1.69 2.34-3.32h-1.72c-.37 1.32-1.48 2.52-2.53 2.63V4.87H7v4.61C5.93 9.21 4.59 7.92 4.53 4.87H2.7Z"/></svg>',
+  tg: '<svg viewBox="0 0 24 24"><path transform="translate(3 5)" fill="currentColor" d="M16 .5 13.47 13.42s-.35.9-1.33.47L8.51 11.07 6.23 13.22s-.18.14-.38.05l.47-4.03s6.48-5.9 6.74-6.15c.27-.25.18-.3.18-.3.02-.31-.48 0-.48 0L4.18 8.31.61 7.09S.06 6.9 0 6.46c-.05-.43.62-.66.62-.66L14.83.16S16-.36 16 .5Z"/></svg>'
+};
+const $shareMenu = document.createElement('div');
+$shareMenu.className = 'share-menu'; $shareMenu.setAttribute('role', 'menu');
+$shareMenu.innerHTML = [['copy','link','Скопировать ссылку'],['vk','vk','ВКонтакте'],['tg','tg','Телеграм']]
+  .map(([a, i, l]) => `<button type="button" role="menuitem" data-act="${a}">${ICONS[i]}<span>${l}</span></button>`).join('');
+function closeShare() { $shareMenu.classList.remove('on'); }
+function onShare(btn) {
+  if (!isDesk()) {
+    const data = {title: SHARE_TITLE(), url: SHARE_URL()};
+    if (navigator.share) { navigator.share(data).catch(() => {}); return; }
+    try { navigator.clipboard.writeText(data.url).catch(() => {}); } catch (e) {}
+    showSnack('Ссылка скопирована', false); return;   // no system sheet (desktop browser): fallback
+  }
+  if ($shareMenu.classList.contains('on')) return closeShare();
+  $slot.appendChild($shareMenu); void $shareMenu.offsetWidth; $shareMenu.classList.add('on');
+}
+$shareMenu.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return; e.stopPropagation();
+  const url = encodeURIComponent(SHARE_URL()), title = encodeURIComponent(SHARE_TITLE()), act = b.dataset.act;
+  if (act === 'copy') { try { navigator.clipboard.writeText(SHARE_URL()).catch(() => {}); } catch (err) {} showSnack('Ссылка скопирована', false); }
+  else if (act === 'vk') window.open(`https://vk.com/share.php?url=${url}&title=${title}`, '_blank', 'noopener');
+  else if (act === 'tg') window.open(`https://t.me/share/url?url=${url}&text=${title}`, '_blank', 'noopener');
+  closeShare();
+});
+document.addEventListener('click', e => { if ($shareMenu.classList.contains('on') && !e.target.closest('.share-menu,[data-share]')) closeShare(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShare(); });
 $('fbarBtn').addEventListener('click', e => { if (!ready()) return nudge(); onCta(e.currentTarget); });
 $('docsH').addEventListener('click', () => { const d = $('docs'); d.classList.toggle('open'); $('docsH').setAttribute('aria-expanded', d.classList.contains('open')); });
 $('copySku').addEventListener('click', () => { try { navigator.clipboard.writeText($('sku').textContent).catch(() => {}); } catch (e) {} showCopyTip(); });
