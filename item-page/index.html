@@ -368,7 +368,7 @@
  <div class="device" id="device">
   <div class="app" id="app">
     <header class="topbar"><div class="topbar-in">
-      <div class="logo">
+      <button class="logo" id="logo" type="button" aria-label="На главную" style="text-align:left">
         <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
           <rect x="1" y="3" width="26" height="22" rx="7" fill="#fff"/>
           <ellipse cx="14" cy="14" rx="6.2" ry="7.6" fill="#111213"/>
@@ -376,7 +376,7 @@
           <path d="M11.6 15.6c.3 1.3 1.2 2.1 2.4 2.3" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>
         </svg>
         <div class="logo-text">магазин мерча<br>авиасейлс</div>
-      </div>
+      </button>
       <div class="top-actions">
         <div class="bag" id="bag">
           <svg width="100%" height="100%" viewBox="0 0 24 24" aria-hidden="true">
@@ -489,6 +489,23 @@ const STOCK = {
   'Белый':  {XS:1, S:2, M:0, L:0,  XL:2},
   'Серый':  {XS:0, S:1, M:0, L:2,  XL:0},
 };
+/* Opened from the home page: ?item=1…6 sets the name and prices (photos stay the demo ones), ?sc= sets the scenario.
+   Names and prices are the same list as in home/index.html; salo prices are demo numbers */
+const QS = new URLSearchParams(location.search);
+const HOME_ITEMS = [null,
+  ['Накидка на туловище с карманом для головы хит Авиа продажи', '10 490 ₽', '9 490 ₽'],
+  ['Одежда карман на ноги тепло ходить летать Авиа продажи', '10 990 ₽', '9 990 ₽'],
+  ['Мешок на тело без рук в кармане на молнии Авиа продажи', '10 990 ₽', '9 990 ₽'],
+  ['Мешок с карманами тканевый компактный Авиа продажи', '7 490 ₽', '6 490 ₽'],
+  ['Чехлы для ступней тканевые гламур карманные пятки Авиа продажи', '2 590 ₽', '1 590 ₽'],
+  ['Ткань попная прикрыть унисекс срам карманом хлопчатая бумага 100% Авиа продажи', '3 490 ₽', '2 490 ₽'],
+];
+const ITEM = {name: null, price: '8 490 ₽', salo: '7 490 ₽'};
+{ const it = HOME_ITEMS[+QS.get('item')] || null;
+  if (it) { [ITEM.name, ITEM.price, ITEM.salo] = it;
+    document.querySelectorAll('.name,.fname').forEach(e => { e.textContent = ITEM.name; });
+    document.querySelector('.price-row .price').textContent = ITEM.price;
+    document.querySelector('.salo-row .flag').textContent = ITEM.salo; document.querySelector('.salo-row .old').textContent = ITEM.price; } }
 const stockOf = (c, sz) => (STOCK[c] || {})[sz] || 0;
 /* Recommendations — names and prices from «Товарная таблица» (Google Sheets, sheet «Общая по товарам»).
    The T-shirt is this page's item, so it is not repeated. img: put the photo into assets/recs/ and set its path. */
@@ -599,7 +616,7 @@ function syncPickers() {
   [...$sizes.children].forEach(b => { b.classList.toggle('on', b.dataset.size === state.size); b.classList.toggle('na', !sizeAvail(b.dataset.size)); });
   [...$colors.children].forEach(b => { b.classList.toggle('on', b.title === state.color); b.classList.toggle('na', !colorAvail(b.title)); b.disabled = !colorHasAny(b.title); });
   const params = [state.size, state.color && state.color.toLowerCase()].filter(Boolean).join(', ');
-  $('fprice').textContent = (state.scenario === 'salo' ? '7 490 ₽' : '8 490 ₽') + (params ? ' · ' + params : '');
+  $('fprice').textContent = (state.scenario === 'salo' ? ITEM.salo : ITEM.price) + (params ? ' · ' + params : '');
   $('sku').textContent = 'TSHIRT-K' + (state.color ? '-' + colorMeta(state.color)[2] : '') + (state.size ? '-' + state.size : '');
   const left = ready() ? stockOf(state.color, state.size) : 0, $st = $('stock');
   $st.hidden = !(ready() && left <= 3); $st.textContent = `Осталось ${left} шт`;
@@ -793,7 +810,12 @@ function showCopyTip() {
 const CART = location.hostname.endsWith('github.io') || location.protocol === 'file:' ? '../' : null; // cart prototype (Magaz-Gift) lives one level up
 const openCart = () => CART ? (location.href = CART) : showSnack('Тут откроется багаж', false);
 $('snackGo').addEventListener('click', openCart);
-$('toHome').addEventListener('click', () => showSnack('Тут откроется главная', false));
+/* home page prototype lives next door; keep the mode and the scenario */
+const goHome = () => { const p = new URLSearchParams({mode: isDesk() ? 'desktop' : 'mobile',
+  who: state.scenario === 'salo' || (state.scenario === 'sold' && QS.get('who') === 'salo') ? 'salo' : 'regular', stock: QS.get('stock') === 'some' ? 'some' : 'all'});
+  location.href = '../home/index.html?' + p; };
+$('toHome').addEventListener('click', goHome);
+$('logo').addEventListener('click', goHome);
 $('fontOk').addEventListener('click', () => document.querySelector('.fontnote').classList.add('gone'));
 
 /* No more than 10 of one variant (colour + size) in the bag. Each extra tap on this page shows
@@ -1041,7 +1063,7 @@ $('reset').addEventListener('click', () => {
 });
 
 /* ================= Init ================= */
-setScenario('regular');
+setScenario(['salo', 'sold'].includes(QS.get('sc')) ? QS.get('sc') : 'regular');
 setMode(new URLSearchParams(location.search).get('mode') === 'desktop' ? 'desktop' : 'mobile');
 </script>
 </body>
