@@ -1,0 +1,27 @@
+/* Product card (Figma: «👾 Компоненты» → 🏠 Главная → Product card).
+   One component for the home page and for «Популярный мерч» on the item page. */
+.pgrid{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px}
+.is-desktop .pgrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px}   /* 4 × 285 + 3 × 20 = 1200 */
+.pcard{display:flex;flex-direction:column;gap:8px;color:#eeefef;text-decoration:none;outline:none;-webkit-tap-highlight-color:transparent}
+.pcard-photo{position:relative;display:block;aspect-ratio:288/498;border-radius:8px}
+.pcard-photo img.chair{display:block;width:100%;height:100%;object-fit:contain}
+.pcard:focus-visible .pcard-photo{box-shadow:inset 0 0 0 2px #0c73fe}
+.is-mobile a.pcard:active{opacity:.7}
+.pcard-info{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.pcard-name{font-size:15px;line-height:19px;font-weight:400;overflow-wrap:break-word}   /* Body 2 Regular */
+.pcard-price{font-size:15px;line-height:19px;font-weight:600;color:#fff;white-space:nowrap}   /* Price S */
+.is-desktop .pcard{gap:12px}
+.is-desktop .pcard-photo{border-radius:12px}
+.is-desktop .pcard-info{gap:8px}
+.is-desktop .pcard-name{font-size:17px;line-height:25px}   /* Body 1 Paragraph */
+.is-desktop .pcard-price{font-size:19px;line-height:25px}   /* Price M */
+/* Price=Salo: blue flag + full price struck through */
+.pcard-salo{display:flex;align-items:center;gap:8px}
+.pcard-flag{position:relative;margin-left:7px;padding-right:4px;border-radius:0 4px 4px 0;background:#0c73fe}
+.pcard-flag::before{content:"";position:absolute;right:calc(100% - 1px);top:0;bottom:0;width:8px;background:inherit;clip-path:polygon(100% 0,40% 0,0 50%,40% 100%,100% 100%)}
+.pcard-old{font-size:13px;line-height:17px;font-weight:600;color:#5a5c5f;text-decoration:line-through;white-space:nowrap}
+.is-desktop .pcard-flag{margin-left:9px}
+.is-desktop .pcard-flag::before{width:10px}
+.is-desktop .pcard-old{font-size:17px;line-height:22px}
+/* Price=Sold out: the word instead of the price, text/disabled */
+.pcard-sold .pcard-price{color:#5a5c5f}
