@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Onest:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/product-card.css">
 <style>
   /* Tokens — shared with item-page */
   :root{
@@ -66,44 +67,17 @@
   .is-desktop .drop h1 svg{width:393px;transform:translateY(12px)}
   .is-desktop .mbr{display:none}
 
-  /* ---------- Catalogue (Home / Product card) ---------- */
-  .grid{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;padding:0 16px 64px}
-  .is-desktop .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px;padding-bottom:80px}
-  .card{display:flex;flex-direction:column;gap:8px;outline:none}
-  .photo{position:relative;aspect-ratio:288/498;border-radius:8px}
-  .photo img.chair{width:100%;height:100%;object-fit:contain}
-  .photo::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--blue);opacity:0}
-  .info{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
-  .name{font-size:15px;line-height:19px;overflow-wrap:break-word}
-  .price{font-size:15px;line-height:19px;font-weight:600;color:#fff;white-space:nowrap}
-  .is-desktop .card{gap:12px}
-  .is-desktop .photo{border-radius:12px}
-  .is-desktop .info{gap:8px}
-  .is-desktop .name{font-size:17px;line-height:25px}
-  .is-desktop .price{font-size:19px;line-height:25px}
-  a.card:focus-visible .photo::after{opacity:1}
-  .is-mobile a.card:active{opacity:.7}
-
-  /* salo price: blue flag + full price struck through (Price, Type=Salo discount) */
-  .salo-row{display:flex;align-items:center;gap:8px}
-  .flag{position:relative;margin-left:7px;padding-right:4px;border-radius:0 4px 4px 0;background:var(--blue)}
-  .flag::before{content:"";position:absolute;right:calc(100% - 1px);top:0;bottom:0;width:8px;background:inherit;clip-path:polygon(100% 0,40% 0,0 50%,40% 100%,100% 100%)}
-  .old{font-size:13px;line-height:17px;font-weight:600;color:var(--off);text-decoration:line-through;white-space:nowrap}
-  .is-desktop .flag{margin-left:9px}
-  .is-desktop .flag::before{width:10px}
-  .is-desktop .old{font-size:17px;line-height:22px}
-
-  /* sold out: the word instead of the price, text/disabled; the name stays text/primary */
-  .sold .price{color:var(--off)}
+  /* ---------- Catalogue: cards and grid live in ../shared/product-card.css ---------- */
+  .grid{padding:0 16px 64px}
+  .is-desktop .grid{padding-bottom:80px}
 
   /* easter egg: always the last one in the list */
-  .egg .photo{overflow:hidden}
+  .egg .pcard-photo{overflow:hidden}
   .egg .shadow{position:absolute;left:22.64%;top:43.81%;width:48.22%}
   .egg .pig{position:absolute;left:29%;top:50%;width:42%}
   .egg .tip{position:absolute;left:30%;top:37.5%;padding:8px 12px;border-radius:8px;background:#fff;color:#0c131d;font-size:13px;line-height:17px;font-weight:600;white-space:nowrap;transform-origin:50% 100%;opacity:0;transform:translateY(8px) rotate(5.4deg) scale(.8);transition:opacity .1s,transform .15s var(--ease);pointer-events:none}   /* closing: twice as fast as opening */
   .egg.on .tip{opacity:1;transform:rotate(5.4deg);transition:opacity .2s,transform .3s var(--ease)}
-  button.card{width:100%;text-align:left}
-  button.card:focus-visible .photo::after{opacity:1}
+  button.pcard{width:100%;text-align:left}
   .egg .tip::after{content:"";position:absolute;left:44%;top:100%;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
   .is-desktop .egg .tip{left:36%;top:40%;font-size:19px;line-height:25px;padding:12px 18px;border-radius:12px}
 
@@ -179,7 +153,7 @@
         <h1 aria-label="карманы"><svg viewBox="0 0 391 64" fill="none" aria-hidden="true"><path d="M47.9254 1.37469L33.172 22.2678L49.2083 47.1929H31.6141L20.5261 28.2241H15.3945V47.1929H-0.000400543V1.37469H15.3945V24.467L30.8811 1.37469H47.9254ZM66.2899 48.5674C56.6681 48.5674 50.8034 43.2525 50.8034 34.0889C50.8034 26.2081 55.2936 20.2518 68.2143 20.2518C75.4536 20.2518 78.7525 20.6183 83.2426 20.8932V17.411C83.2426 13.2874 80.7685 11.7296 75.3619 11.7296C70.4136 11.7296 67.8477 12.9209 67.3896 17.2278H52.0863C52.8194 4.21541 60.5168 0.000137329 75.7285 0.000137329C90.2987 0.000137329 98.6376 4.85687 98.6376 17.2278V47.1929H83.2426V38.4874H81.6848C79.7605 45.0852 74.1707 48.5674 66.2899 48.5674ZM73.8957 37.6627C78.7525 37.6627 82.9677 35.7383 83.2426 30.6067V28.2241C79.7605 27.9492 76.9197 27.8576 74.5372 27.8576C67.7561 27.8576 66.8397 30.4234 66.8397 32.806C66.8397 36.2881 69.3139 37.6627 73.8957 37.6627ZM137.123 48.5674C129.151 48.5674 124.111 44.7187 122.37 37.7543H120.812V63.6874H105.417V1.37469H120.812V10.8132H122.37C124.111 4.03214 129.151 0.000137329 137.123 0.000137329C149.036 0.000137329 155.267 5.58996 155.267 24.467C155.267 43.2525 149.036 48.5674 137.123 48.5674ZM129.976 11.7296C124.936 11.7296 120.995 13.8372 120.812 19.9769V28.1325C120.812 34.6387 124.844 36.838 129.976 36.838C137.398 36.838 139.964 34.7303 139.964 24.467C139.964 13.9289 137.307 11.7296 129.976 11.7296ZM189.288 36.1965L176.551 22.9092V47.1929H161.706V1.37469H173.985L189.288 18.694L204.591 1.37469H216.871V47.1929H202.026V22.9092L189.288 36.1965ZM238.377 48.5674C228.755 48.5674 222.89 43.2525 222.89 34.0889C222.89 26.2081 227.38 20.2518 240.301 20.2518C247.54 20.2518 250.839 20.6183 255.329 20.8932V17.411C255.329 13.2874 252.855 11.7296 247.449 11.7296C242.5 11.7296 239.934 12.9209 239.476 17.2278H224.173C224.906 4.21541 232.603 0.000137329 247.815 0.000137329C262.385 0.000137329 270.724 4.85687 270.724 17.2278V47.1929H255.329V38.4874H253.771C251.847 45.0852 246.257 48.5674 238.377 48.5674ZM245.982 37.6627C250.839 37.6627 255.054 35.7383 255.329 30.6067V28.2241C251.847 27.9492 249.006 27.8576 246.624 27.8576C239.843 27.8576 238.926 30.4234 238.926 32.806C238.926 36.2881 241.401 37.6627 245.982 37.6627ZM292.899 1.37469V17.8692H309.027V1.37469H324.422V47.1929H309.027V29.5987H292.899V47.1929H277.504V1.37469H292.899ZM352.265 15.3951C365.277 15.3951 370.867 19.0605 370.867 30.79C370.867 41.1449 365.919 47.1929 355.106 47.1929H331.555V1.37469H346.95V15.3951H352.265ZM375.174 1.37469H390.569V47.1929H375.174V1.37469ZM351.99 25.3834H346.95V35.6467H351.898C355.472 35.6467 357.305 34.0889 357.305 30.4234C357.305 27.4911 356.205 25.3834 351.99 25.3834Z" fill="#eeefef"/></svg></h1>
         <p>Перевес, иди в жёпу. <br class="mbr">Мы тебя больше не боимся.</p>
       </div>
-      <ul class="grid col" id="grid"></ul>
+      <ul class="pgrid grid col" id="grid"></ul>
     </main>
 
     <footer class="footer col">
@@ -199,44 +173,21 @@
   </div></div>
 </div></div>
 
+<script src="../shared/product-card.js"></script>
 <script>
-/* Names and prices — the same list as in item-page (from «Товарная таблица»).
-   salo: demo numbers (−1000 ₽), real salo prices are not known yet. img: put the item photo into assets/ and set its path. */
-const ITEMS = [
-  {name: 'Унисекс сорочка горловая хлопок бумага короткое лево длинное право не брак Авиа продажи', price: 8490, salo: 7490},
-  {name: 'Накидка на туловище с карманом для головы хит Авиа продажи', price: 10490, salo: 9490},
-  {name: 'Одежда карман на ноги тепло ходить летать Авиа продажи', price: 10990, salo: 9990},
-  {name: 'Мешок на тело без рук в кармане на молнии Авиа продажи', price: 10990, salo: 9990},
-  {name: 'Мешок с карманами тканевый компактный Авиа продажи', price: 7490, salo: 6490},
-  {name: 'Чехлы для ступней тканевые гламур карманные пятки Авиа продажи', price: 2590, salo: 1590},
-  {name: 'Ткань попная прикрыть унисекс срам карманом хлопчатая бумага 100% Авиа продажи', price: 3490, salo: 2490},
-];
-const SOLD = [1, 3];                       // indexes shown as «Раскупили» in the «Часть раскупили» scenario
-const rub = n => String(n).replace(/\B(?=(\d{3})+$)/g, '\u202f') + '\u00a0₽';   // narrow no-break space
 const $ = id => document.getElementById(id), $app = $('app'), body = document.body;
 const store = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (e) {} } };
 const ALLOWED = {mode: ['mobile', 'desktop'], who: ['regular', 'salo'], stock: ['all', 'some']};
 const q = new URLSearchParams(location.search), state = {};
 for (const k in ALLOWED) state[k] = ALLOWED[k].includes(q.get(k)) ? q.get(k) : ALLOWED[k][0];
 
-function itemUrl(i, sold) {
-  const p = new URLSearchParams({mode: state.mode, item: i, sc: sold ? 'sold' : state.who, who: state.who, stock: state.stock});
-  return '../item-page/index.html?' + p;
-}
 function render() {
   const $grid = $('grid');
   $grid.innerHTML = '';
-  ITEMS.forEach((it, i) => {
-    const sold = state.stock === 'some' && SOLD.includes(i), li = document.createElement('li');
-    const price = sold ? '<span class="price">Раскупили</span>'
-      : state.who === 'salo' ? `<span class="salo-row"><span class="price flag">${rub(it.salo)}</span><s class="old">${rub(it.price)}</s></span>`
-      : `<span class="price">${rub(it.price)}</span>`;
-    li.innerHTML = `<a class="card${sold ? ' sold' : ''}" href="${itemUrl(i, sold).replace(/&/g, '&amp;')}"><span class="photo"><img class="chair" src="${it.img || 'assets/chair.webp'}" alt=""></span><span class="info"><span class="name"></span>${price}</span></a>`;
-    li.querySelector('.name').textContent = it.name; $grid.appendChild(li);
-  });
+  ITEMS.forEach((it, i) => { const li = document.createElement('li'); li.appendChild(productCard(i, state)); $grid.appendChild(li); });
   /* easter egg: always last */
   const li = document.createElement('li');
-  li.innerHTML = '<button class="card egg" type="button"><span class="photo"><img class="chair" src="assets/chair.webp" alt=""><img class="shadow" src="assets/pig-shadow.webp" alt=""><img class="pig" src="assets/pig.webp" alt="Морская свинка"><span class="tip" role="status"></span></span><span class="info"><span class="name">Кто тут такой хорошенький?</span></span></button>';
+  li.innerHTML = '<button class="pcard egg" type="button"><span class="pcard-photo"><img class="chair" src="' + CARD_ASSETS + 'chair.webp" alt=""><img class="shadow" src="assets/pig-shadow.webp" alt=""><img class="pig" src="assets/pig.webp" alt="Морская свинка"><span class="tip" role="status"></span></span><span class="pcard-info"><span class="pcard-name">Кто тут такой хорошенький?</span></span></button>';
   const egg = li.firstChild, tip = egg.querySelector('.tip'); let t;
   egg.addEventListener('click', () => {   // the answer shows only after a tap, for 1 s
     tip.textContent = 'вы конечно'; egg.classList.add('on'); clearTimeout(t); t = setTimeout(() => egg.classList.remove('on'), 1000);
@@ -274,7 +225,7 @@ $('logo').addEventListener('click', e => { e.preventDefault(); $app.scrollTo({to
 document.querySelectorAll('.footer a').forEach(a => a.addEventListener('click', e => e.preventDefault()));
 
 /* Coming back from the item page: same place in the list */
-$('grid').addEventListener('click', e => { if (e.target.closest('a.card')) store.set('homeScroll', $app.scrollTop); });
+$('grid').addEventListener('click', e => { if (e.target.closest('a.pcard')) store.set('homeScroll', $app.scrollTop); });
 if (store.get('tabloSeen')) body.classList.add('tablo-seen');
 apply();
 const back = store.get('homeScroll'); if (back) { $app.scrollTop = +back; store.del('homeScroll'); }

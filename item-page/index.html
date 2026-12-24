@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Onest:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/product-card.css">
 <style>
   /* Tokens — shared with Magaz-Gift */
   :root{
@@ -28,7 +29,7 @@
     --ok:#46be5f;
     --ease:cubic-bezier(.22,.8,.24,1);
     --head-h:44px;
-    /* Brand titles. In the Figma mockups the price, the desktop product name and «Популярный шмот» use Stapel.
+    /* Brand titles. In the Figma mockups the price, the desktop product name and «Популярный мерч» use Stapel.
        Stapel is a paid corporate font: its files cannot go into this public repo, so the prototype uses Onest instead. */
     --brand:"Onest",sans-serif;
   }
@@ -186,17 +187,9 @@
   .recs{padding:16px 0 48px}
   .recs-h{display:flex;align-items:center;justify-content:space-between;padding:0 16px;margin-bottom:16px}
   .recs-h h2{font-family:var(--brand);font-size:26px;line-height:29px;font-weight:800}
-  /* mobile: all items visible, 2-column grid (not a carousel) */
-  .rec-list{display:grid;grid-template-columns:repeat(2,1fr);gap:24px 12px;padding:0 16px}
-  .rec{min-width:0}
+  /* cards and grid: ../shared/product-card.css */
+  .rec-list{padding:0 16px}
   .home-wrap{padding:16px 16px 0;display:flex}
-  .rec .rimg{aspect-ratio:165/224;border-radius:16px;overflow:hidden;background:var(--card)}
-  .rec .rimg img{width:100%;height:100%;object-fit:cover}
-  .rec .rimg.empty{display:grid;place-items:center;background:var(--card)}
-  .rec .rimg.empty span{font-size:13px;color:rgba(255,255,255,.35)}
-  .rec{display:flex;flex-direction:column;gap:12px}
-  .rec-n{color:var(--text);font-size:15px;line-height:19px;font-weight:600}   /* Body 2 Semi */
-  .rec-p{margin-top:-8px;font-size:15px;line-height:19px;font-weight:600;color:var(--muted)}   /* Price S, text/secondary */
 
   .footer{padding:40px 16px 120px;display:flex;flex-direction:column;align-items:center;gap:14px;font-size:13px;color:var(--muted);border-top:1px solid rgba(255,255,255,.06)}
   .footer a{color:var(--text);text-decoration:none}
@@ -269,12 +262,7 @@
   .is-desktop .recs{max-width:1280px;margin:0 auto;padding:0 40px 96px}
   .is-desktop .recs-h{padding:0}
   .is-desktop .recs-h h2{font-size:34px;line-height:37px}
-  .is-desktop .rec-list{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 16px;padding:0;overflow:visible}
-  .is-desktop .rec{width:auto}
-    .is-desktop .rec .rimg{aspect-ratio:288/384}
-  .is-desktop .rec{gap:8px}
-  .is-desktop .rec-n{font-size:17px;line-height:22px}            /* Body 1 Semi */
-  .is-desktop .rec-p{margin-top:0;font-size:19px;line-height:25px;font-weight:700}   /* Price M */
+  .is-desktop .rec-list{padding:0}
   .is-desktop .footer{flex-direction:row;justify-content:space-between;max-width:1280px;margin:0 auto;padding:40px;border:0}
   .is-desktop .footer .links{flex-direction:row;gap:32px}
 
@@ -362,7 +350,7 @@
   <button class="reset" type="button" id="reset">Сбросить</button>
 </div>
 
-<div class="fontnote"><b>Про шрифт.</b> В макетах цена, название товара на десктопе и «Популярный шмот» набраны Stapel. В прототипе вместо него Onest: Stapel — платный корпоративный шрифт, и его файлы нельзя класть в публичный репозиторий. <button type="button" id="fontOk">Понятно</button></div>
+<div class="fontnote"><b>Про шрифт.</b> В макетах цена, название товара на десктопе и «Популярный мерч» набраны Stapel. В прототипе вместо него Onest: Stapel — платный корпоративный шрифт, и его файлы нельзя класть в публичный репозиторий. <button type="button" id="fontOk">Понятно</button></div>
 
 <div class="stage">
  <div class="device" id="device">
@@ -441,8 +429,8 @@
     </div>
 
     <section class="recs" id="recs">
-      <div class="recs-h"><h2>Популярный шмот</h2></div>
-      <div class="rec-list" id="recList"></div>
+      <div class="recs-h"><h2>Популярный мерч</h2></div>
+      <ul class="pgrid rec-list" id="recList"></ul>
       <div class="home-wrap mobile-only"><button class="btn" type="button" id="toHome">На главную</button></div>
     </section>
 
@@ -477,6 +465,7 @@
  </div>
 </div>
 
+<script src="../shared/product-card.js"></script>
 <script>
 /* ================= Data ================= */
 const PHOTOS = Array.from({length: 9}, (_, i) => `assets/p${i}.jpg`);
@@ -490,34 +479,16 @@ const STOCK = {
   'Серый':  {XS:0, S:1, M:0, L:2,  XL:0},
 };
 /* Opened from the home page: ?item=1…6 sets the name and prices (photos stay the demo ones), ?sc= sets the scenario.
-   Names and prices are the same list as in home/index.html; salo prices are demo numbers */
+   ITEMS, rub() and productCard() come from ../shared/product-card.js */
 const QS = new URLSearchParams(location.search);
-const HOME_ITEMS = [null,
-  ['Накидка на туловище с карманом для головы хит Авиа продажи', '10 490 ₽', '9 490 ₽'],
-  ['Одежда карман на ноги тепло ходить летать Авиа продажи', '10 990 ₽', '9 990 ₽'],
-  ['Мешок на тело без рук в кармане на молнии Авиа продажи', '10 990 ₽', '9 990 ₽'],
-  ['Мешок с карманами тканевый компактный Авиа продажи', '7 490 ₽', '6 490 ₽'],
-  ['Чехлы для ступней тканевые гламур карманные пятки Авиа продажи', '2 590 ₽', '1 590 ₽'],
-  ['Ткань попная прикрыть унисекс срам карманом хлопчатая бумага 100% Авиа продажи', '3 490 ₽', '2 490 ₽'],
-];
-const ITEM = {name: null, price: '8 490 ₽', salo: '7 490 ₽'};
-{ const it = HOME_ITEMS[+QS.get('item')] || null;
-  if (it) { [ITEM.name, ITEM.price, ITEM.salo] = it;
-    document.querySelectorAll('.name,.fname').forEach(e => { e.textContent = ITEM.name; });
-    document.querySelector('.price-row .price').textContent = ITEM.price;
-    document.querySelector('.salo-row .flag').textContent = ITEM.salo; document.querySelector('.salo-row .old').textContent = ITEM.price; } }
+const ITEM_I = ITEMS[+QS.get('item')] ? +QS.get('item') : 0;
+const ITEM = {price: rub(ITEMS[ITEM_I].price), salo: rub(ITEMS[ITEM_I].salo)};
+if (ITEM_I) {
+  document.querySelectorAll('.name,.fname').forEach(e => { e.textContent = ITEMS[ITEM_I].name; });
+  document.querySelector('.price-row .price').textContent = ITEM.price;
+  document.querySelector('.salo-row .flag').textContent = ITEM.salo; document.querySelector('.salo-row .old').textContent = ITEM.price;
+}
 const stockOf = (c, sz) => (STOCK[c] || {})[sz] || 0;
-/* Recommendations — names and prices from «Товарная таблица» (Google Sheets, sheet «Общая по товарам»).
-   The T-shirt is this page's item, so it is not repeated. img: put the photo into assets/recs/ and set its path. */
-const RECS = [
-  {name: 'Накидка на туловище с карманом для головы хит Авиа продажи', price: '10 490 ₽', img: null}, // Худи с капюшоном с карманами
-  {name: 'Одежда карман на ноги тепло ходить летать Авиа продажи', price: '10 990 ₽', img: null},     // Штаны с карманами
-  {name: 'Мешок на тело без рук в кармане на молнии Авиа продажи', price: '10 990 ₽', img: null},      // Жилетка с карманами
-  {name: 'Мешок с карманами тканевый компактный Авиа продажи', price: '7 490 ₽', img: null},           // Сумка с карманами
-  {name: 'Чехлы для ступней тканевые гламур карманные пятки Авиа продажи', price: '2 590 ₽', img: null}, // Набор из 2 пар носков
-  {name: 'Ткань попная прикрыть унисекс срам карманом хлопчатая бумага 100% Авиа продажи', price: '3 490 ₽', img: null}, // Набор из 2 шт. трусов
-];
-
 /* Motion — reused from Magaz-Gift (gift card appearance) */
 const DURATION = 600, HIDE_DURATION = 300;
 const FLY_DURATION = 1400;   // fly-to-bag, slowed down
@@ -634,10 +605,12 @@ function syncCta() {
   fb.innerHTML = state.busy ? '<span class="spinner"></span>' : !ready() ? 'Выбрать' : 'В багаж';
 }
 
-/* recs */
-RECS.forEach(({name, price, img}) => { const r = document.createElement('div'); r.className = 'rec';
-  r.innerHTML = `<div class="rimg${img ? '' : ' empty'}">${img ? `<img src="${img}" alt="">` : '<span>Фото скоро</span>'}</div><div class="rec-n"></div><div class="rec-p"></div>`;
-  r.querySelector('.rec-n').textContent = name; r.querySelector('.rec-p').textContent = price; $('recList').appendChild(r); });
+/* «Популярный мерч»: the same card as on the home page, every item except the open one */
+const role = () => state.scenario === 'salo' || (state.scenario === 'sold' && QS.get('who') === 'salo') ? 'salo' : 'regular';
+function renderRecs() {
+  const ctx = {mode: isDesk() ? 'desktop' : 'mobile', who: role(), stock: QS.get('stock') === 'some' ? 'some' : 'all'};
+  $('recList').replaceChildren(...ITEMS.map((_, i) => i).filter(i => i !== ITEM_I).map(i => { const li = document.createElement('li'); li.appendChild(productCard(i, ctx)); return li; }));
+}
 
 /* ================= Desktop gallery ================= */
 const $dgal = $('dgal');
@@ -695,7 +668,7 @@ function setMode(mode) {
   if (mode === 'desktop') { $col.appendChild($info); $body.style.display = 'none'; renderDesk(); }
   else { $body.appendChild($info); $body.style.display = ''; }
   $info.style.cssText = 'display:flex;flex-direction:column;gap:24px';
-  closeLb(true); applyZoom();
+  closeLb(true); applyZoom(); renderRecs();
   requestAnimationFrame(() => { updateStick(); onScroll(true); });
 }
 document.querySelectorAll('#switch button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
@@ -707,7 +680,7 @@ function setScenario(sc) {
   document.body.classList.toggle('is-salo', sc === 'salo');
   document.body.classList.toggle('is-sold', sc === 'sold');
   document.querySelectorAll('#scenario button').forEach(b => b.classList.toggle('on', b.dataset.sc === sc));
-  syncPickers(); requestAnimationFrame(() => { updateStick(); onScroll(true); });
+  syncPickers(); renderRecs(); requestAnimationFrame(() => { updateStick(); onScroll(true); });
 }
 document.querySelectorAll('#scenario button').forEach(b => b.addEventListener('click', () => setScenario(b.dataset.sc)));
 
@@ -812,7 +785,7 @@ const openCart = () => CART ? (location.href = CART) : showSnack('Тут отк�
 $('snackGo').addEventListener('click', openCart);
 /* home page prototype lives next door; keep the mode and the scenario */
 const goHome = () => { const p = new URLSearchParams({mode: isDesk() ? 'desktop' : 'mobile',
-  who: state.scenario === 'salo' || (state.scenario === 'sold' && QS.get('who') === 'salo') ? 'salo' : 'regular', stock: QS.get('stock') === 'some' ? 'some' : 'all'});
+  who: role(), stock: QS.get('stock') === 'some' ? 'some' : 'all'});
   location.href = '../home/index.html?' + p; };
 $('toHome').addEventListener('click', goHome);
 $('logo').addEventListener('click', goHome);
