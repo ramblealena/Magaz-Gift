@@ -72,7 +72,7 @@
   .card{display:flex;flex-direction:column;gap:8px;outline:none}
   .photo{position:relative;aspect-ratio:288/498;border-radius:8px}
   .photo img.chair{width:100%;height:100%;object-fit:contain}
-  .photo::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(146,192,255,.08);opacity:0;transition:opacity .15s}
+  .photo::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px var(--blue);opacity:0}
   .info{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
   .name{font-size:15px;line-height:19px;overflow-wrap:break-word}
   .price{font-size:15px;line-height:19px;font-weight:600;color:#fff;white-space:nowrap}
@@ -81,8 +81,7 @@
   .is-desktop .info{gap:8px}
   .is-desktop .name{font-size:17px;line-height:25px}
   .is-desktop .price{font-size:19px;line-height:25px}
-  @media (hover:hover){.is-desktop a.card:hover .photo::after{opacity:1}}
-  a.card:focus-visible .photo::after{opacity:1;box-shadow:inset 0 0 0 2px var(--blue)}
+  a.card:focus-visible .photo::after{opacity:1}
   .is-mobile a.card:active{opacity:.7}
 
   /* salo price: blue flag + full price struck through (Price, Type=Salo discount) */
@@ -94,16 +93,17 @@
   .is-desktop .flag::before{width:10px}
   .is-desktop .old{font-size:17px;line-height:22px}
 
-  /* sold out: the word instead of the price, text/secondary */
-  .sold .name,.sold .price{color:var(--muted)}
+  /* sold out: the word instead of the price, text/disabled; the name stays text/primary */
+  .sold .price{color:var(--off)}
 
-  /* easter egg in the only empty cell of the last row */
-  .egg .photo{background:rgba(255,255,255,.04);overflow:hidden}
+  /* easter egg: always the last one in the list */
+  .egg .photo{overflow:hidden}
+  .is-desktop .egg .photo{background:rgba(255,255,255,.04)}
   .egg .pig{position:absolute;left:29%;top:50%;width:42%}
   .egg .tip{position:absolute;left:30%;top:37.5%;padding:8px 12px;border-radius:8px;background:#fff;color:#0c131d;font-size:13px;line-height:17px;font-weight:600;white-space:nowrap;transform-origin:50% 100%;opacity:0;transform:translateY(8px) rotate(5.4deg) scale(.8);transition:opacity .1s,transform .15s var(--ease);pointer-events:none}   /* closing: twice as fast as opening */
   .egg.on .tip{opacity:1;transform:rotate(5.4deg);transition:opacity .2s,transform .3s var(--ease)}
   button.card{width:100%;text-align:left}
-  button.card:focus-visible .photo::after{opacity:1;box-shadow:inset 0 0 0 2px var(--blue)}
+  button.card:focus-visible .photo::after{opacity:1}
   .egg .tip::after{content:"";position:absolute;left:44%;top:100%;border:5px solid transparent;border-top-color:#fff;border-bottom:0}
   .is-desktop .egg .tip{left:36%;top:40%;font-size:19px;line-height:25px;padding:12px 18px;border-radius:12px}
 
@@ -154,7 +154,7 @@
     <li>Тап по карточке — страница товара. «Назад» вернёт на то же место в списке</li>
     <li>Салокот: салоцена во флажке, над хедером баннер, по клику попап</li>
     <li>Часть раскупили: вместо цены «Раскупили», карточка тоже кликается</li>
-    <li>Тапнуть по свинке в последнем ряду</li>
+    <li>Тапнуть по свинке в конце списка</li>
     <li>Десктоп: на широком экране контент остаётся 1200</li>
   </ul>
 </div>
@@ -224,7 +224,7 @@ function itemUrl(i, sold) {
   return '../item-page/index.html?' + p;
 }
 function render() {
-  const cols = state.mode === 'desktop' ? 4 : 2, $grid = $('grid');
+  const $grid = $('grid');
   $grid.innerHTML = '';
   ITEMS.forEach((it, i) => {
     const sold = state.stock === 'some' && SOLD.includes(i), li = document.createElement('li');
@@ -234,15 +234,14 @@ function render() {
     li.innerHTML = `<a class="card${sold ? ' sold' : ''}" href="${itemUrl(i, sold).replace(/&/g, '&amp;')}"><span class="photo"><img class="chair" src="${it.img || 'assets/chair.webp'}" alt=""></span><span class="info"><span class="name"></span>${price}</span></a>`;
     li.querySelector('.name').textContent = it.name; $grid.appendChild(li);
   });
-  if (ITEMS.length % cols === cols - 1) {   // exactly one empty cell left in the last row
-    const li = document.createElement('li');
-    li.innerHTML = '<button class="card egg" type="button"><span class="photo"><img class="chair" src="assets/chair.webp" alt=""><img class="pig" src="assets/pig.webp" alt="Морская свинка"><span class="tip" role="status"></span></span><span class="info"><span class="name">Кто тут такой хорошенький?</span></span></button>';
-    const egg = li.firstChild, tip = egg.querySelector('.tip'); let t;
-    egg.addEventListener('click', () => {   // the answer shows only after a tap, for 1 s
-      tip.textContent = 'вы конечно'; egg.classList.add('on'); clearTimeout(t); t = setTimeout(() => egg.classList.remove('on'), 1000);
-    });
-    $grid.appendChild(li);
-  }
+  /* easter egg: always last */
+  const li = document.createElement('li');
+  li.innerHTML = '<button class="card egg" type="button"><span class="photo"><img class="chair" src="assets/chair.webp" alt=""><img class="pig" src="assets/pig.webp" alt="Морская свинка"><span class="tip" role="status"></span></span><span class="info"><span class="name">Кто тут такой хорошенький?</span></span></button>';
+  const egg = li.firstChild, tip = egg.querySelector('.tip'); let t;
+  egg.addEventListener('click', () => {   // the answer shows only after a tap, for 1 s
+    tip.textContent = 'вы конечно'; egg.classList.add('on'); clearTimeout(t); t = setTimeout(() => egg.classList.remove('on'), 1000);
+  });
+  $grid.appendChild(li);
 }
 function apply() {
   body.classList.toggle('is-mobile', state.mode === 'mobile'); body.classList.toggle('is-desktop', state.mode === 'desktop');
