@@ -13,7 +13,7 @@
     --bg:#141414; --card:#1d1e20; --chip:#3d3f43; --text:#eeefef; --muted:#8a8f94; --off:#5a5c5f;
     --blue:#0c73fe; --ease:cubic-bezier(.22,.8,.24,1);
     --head-h:44px;
-    --content:1200px;   /* desktop content never gets wider: 4 × 282 + 3 × 24 */
+    --content:1200px;   /* desktop content never gets wider: 4 × 285 + 3 × 20 */
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
@@ -67,8 +67,8 @@
   .is-desktop .mbr{display:none}
 
   /* ---------- Catalogue (Home / Product card) ---------- */
-  .grid{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px;padding:0 16px 64px}
-  .is-desktop .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;padding-bottom:80px}
+  .grid{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 16px;padding:0 16px 64px}
+  .is-desktop .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 20px;padding-bottom:80px}
   .card{display:flex;flex-direction:column;gap:8px;outline:none}
   .photo{position:relative;aspect-ratio:288/498;border-radius:8px}
   .photo img.chair{width:100%;height:100%;object-fit:contain}
