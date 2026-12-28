@@ -342,7 +342,7 @@
     <li>Тап по фото — просмотр, двойной клик/тап или щипок — зум, свайп вниз — закрыть</li>
     <li>Скроллить и смотреть за кнопкой: она плавает, встаёт на место и снова всплывает с мини-превью</li>
     <li>Нажать «Выбрать размер и цвет», потом выбрать размер и цвет и положить в багаж</li>
-    <li>Выбрать чёрный — часть размеров закончилась. Выбрать M в синем… нет, M нет нигде; выбрать L, потом белый — размер сбросится с подсказкой; выбрать белый, потом L — сбросится цвет; M — подсказка «закончился во всех цветах»</li>
+    <li>Выбрать чёрный — часть размеров закончилась. Выбрать M в синем… нет, M нет нигде; выбрать L, потом белый — размер сбросится с подсказкой; выбрать белый, потом L — сбросится цвет; M — подсказка «Этот размер раскупили»</li>
     <li>После добавления кнопка остаётся прежней — можно положить ещё; в снекбаре «Посмотреть» ведёт в багаж</li>
     <li>Больше 10 шт. одного варианта положить нельзя: попробуй нажать «Добавить в багаж» ещё раз — снекбар ответит (7 фраз по кругу)</li>
     <li>Переключатель вверху: обычный покупатель, салокот, «Раскупили» (слово «Раскупили» на месте цены, без параметров и кнопки)</li>
@@ -557,6 +557,8 @@ const colorMeta = n => COLORS.find(c => c[0] === n);
 const sizeAvail = sz => state.color ? stockOf(state.color, sz) > 0 : COLORS.some(([c]) => stockOf(c, sz) > 0);
 const colorHasAny = c => SIZES.some(sz => stockOf(c, sz) > 0);
 const colorAvail = c => state.size ? stockOf(c, state.size) > 0 : colorHasAny(c);
+/* tooltip texts — same as in the Figma mockups (страница товара → «Частично раскупили» → Тултипы) */
+const TIPS = {variant: 'Такой вариант закончился', sizeSold: 'Этот размер раскупили', colorSold: 'Этот цвет раскупили'};
 const sizeHasAny = sz => COLORS.some(([c]) => stockOf(c, sz) > 0);
 const swatchOf = n => [...$colors.children].find(b => b.title === n);
 /* Size and colour behave the same way:
@@ -564,20 +566,20 @@ const swatchOf = n => [...$colors.children].find(b => b.title === n);
    - the option exists, but not with the other chosen parameter → pick it, drop the other one, tooltip explains. */
 function pickSize(sz) {
   const btn = $sizes.querySelector(`[data-size="${sz}"]`);
-  if (!sizeHasAny(sz)) { showTip(`${sz} закончился во всех цветах`, btn, $sizes, $vtip); return; }
+  if (!sizeHasAny(sz)) { showTip(TIPS.sizeSold, btn, $sizes, $vtip); return; }
   state.size = sz;
   if (state.color && stockOf(state.color, sz) === 0) {
     const was = state.color; state.color = null;
-    showTip(`${sz} в ${colorMeta(was)[3]} закончился — выбери другой цвет`, swatchOf(was), $colors, $ctip);
+    showTip(TIPS.variant, swatchOf(was), $colors, $ctip);
   }
   syncPickers();
 }
 function pickColor(n) {
-  if (!colorHasAny(n)) { showTip(`${n} закончился во всех размерах`, swatchOf(n), $colors, $ctip); return; }
+  if (!colorHasAny(n)) { showTip(TIPS.colorSold, swatchOf(n), $colors, $ctip); return; }
   state.color = n;
   if (state.size && stockOf(n, state.size) === 0) {
     const was = state.size; state.size = null;
-    showTip(`${was} в ${colorMeta(n)[3]} закончился — выбери другой размер`, $sizes.querySelector(`[data-size="${was}"]`), $sizes, $vtip);
+    showTip(TIPS.variant, $sizes.querySelector(`[data-size="${was}"]`), $sizes, $vtip);
   }
   syncPickers();
 }
