@@ -141,7 +141,7 @@
   .docs-b p{padding-top:8px;font-size:13px;line-height:19px;color:var(--muted)}   /* Body 3 Paragraph */
   .docs-b a{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:2px 0;font-size:13px;line-height:17px;font-weight:600;color:var(--link);text-decoration:none}   /* Body 3 Semi, text/link */
   /* variant availability */
-  .size.na{color:#5a5c5f;border-color:#5a5c5f;background:none;cursor:not-allowed}   /* text/disabled */
+  .size.na{color:#5a5c5f;border-color:#5a5c5f;background:none}   /* text/disabled; still clickable — shows a tooltip */
   .size.na::before{content:"";position:absolute;left:2px;top:44px;width:59.48px;height:1px;background:#5a5c5f;transform-origin:0 0;transform:rotate(-50deg)}
   .is-desktop .size.na::before{left:-1px;top:47px;width:67.88px;transform:rotate(-45deg)}
   .sw.na::after{opacity:.3}   /* Sold out: circle at 30% (Product / Color Swatch) */
@@ -342,7 +342,7 @@
     <li>Тап по фото — просмотр, двойной клик/тап или щипок — зум, свайп вниз — закрыть</li>
     <li>Скроллить и смотреть за кнопкой: она плавает, встаёт на место и снова всплывает с мини-превью</li>
     <li>Нажать «Выбрать размер и цвет», потом выбрать размер и цвет и положить в багаж</li>
-    <li>Выбрать чёрный — часть размеров закончилась. Выбрать M в синем… нет, M нет нигде; выбрать L, потом белый — размер сбросится с подсказкой</li>
+    <li>Выбрать чёрный — часть размеров закончилась. Выбрать M в синем… нет, M нет нигде; выбрать L, потом белый — размер сбросится с подсказкой; выбрать белый, потом L — сбросится цвет; M — подсказка «закончился во всех цветах»</li>
     <li>После добавления кнопка остаётся прежней — можно положить ещё; в снекбаре «Посмотреть» ведёт в багаж</li>
     <li>Больше 10 шт. одного варианта положить нельзя: попробуй нажать «Добавить в багаж» ещё раз — снекбар ответит (7 фраз по кругу)</li>
     <li>Переключатель вверху: обычный покупатель, салокот, «Раскупили» (слово «Раскупили» на месте цены, без параметров и кнопки)</li>
@@ -409,7 +409,7 @@
           </div>
           <div class="group" id="gColor">
             <div class="glabel">Цвет</div>
-            <div class="colors" id="colors"></div>
+            <div class="sizes-wrap"><div class="tip" id="ctip"></div><div class="colors" id="colors"></div></div>
           </div>
         </div>
         <div class="cta-row" id="ctaSlot"></div>
@@ -547,31 +547,46 @@ $gal.addEventListener('scroll', () => {
 renderDots(0);
 
 /* ================= Variants: size × colour with their own stock ================= */
-const $sizes = $('sizes'), $colors = $('colors'), $vtip = $('tip');
+const $sizes = $('sizes'), $colors = $('colors'), $vtip = $('tip'), $ctip = $('ctip');
 const $dock = $('dock'), $fbar = $('fbar'), $slot = $('ctaSlot');
 SIZES.forEach(sz => { const b = document.createElement('button'); b.type = 'button'; b.className = 'size'; b.textContent = sz; b.dataset.size = sz;
-  b.addEventListener('click', () => { if (b.classList.contains('na')) return; state.size = sz; syncPickers(); }); $sizes.appendChild(b); });
+  b.addEventListener('click', () => pickSize(sz)); $sizes.appendChild(b); });
 COLORS.forEach(([n, c]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.setProperty('--c', c); b.title = n;
   b.addEventListener('click', () => pickColor(n)); $colors.appendChild(b); });
 const colorMeta = n => COLORS.find(c => c[0] === n);
 const sizeAvail = sz => state.color ? stockOf(state.color, sz) > 0 : COLORS.some(([c]) => stockOf(c, sz) > 0);
 const colorHasAny = c => SIZES.some(sz => stockOf(c, sz) > 0);
 const colorAvail = c => state.size ? stockOf(c, state.size) > 0 : colorHasAny(c);
-/* switching colour: if the chosen size is not available in it — keep the colour, drop the size, explain with a tooltip */
-function pickColor(n) {
-  if (!colorHasAny(n)) return;
-  state.color = n;
-  if (state.size && stockOf(n, state.size) === 0) {
-    const was = state.size; state.size = null;
-    showTip(`${was} в ${colorMeta(n)[3]} закончился — выбери другой`, $sizes.querySelector(`[data-size="${was}"]`));
+const sizeHasAny = sz => COLORS.some(([c]) => stockOf(c, sz) > 0);
+const swatchOf = n => [...$colors.children].find(b => b.title === n);
+/* Size and colour behave the same way:
+   - the option is sold out in every size/colour → nothing is picked, a tooltip says so;
+   - the option exists, but not with the other chosen parameter → pick it, drop the other one, tooltip explains. */
+function pickSize(sz) {
+  const btn = $sizes.querySelector(`[data-size="${sz}"]`);
+  if (!sizeHasAny(sz)) { showTip(`${sz} закончился во всех цветах`, btn, $sizes, $vtip); return; }
+  state.size = sz;
+  if (state.color && stockOf(state.color, sz) === 0) {
+    const was = state.color; state.color = null;
+    showTip(`${sz} в ${colorMeta(was)[3]} закончился — выбери другой цвет`, swatchOf(was), $colors, $ctip);
   }
   syncPickers();
 }
-let tipTimer = 0;
-function showTip(text, anchor) {
-  $vtip.textContent = text; const left = Math.max(0, Math.min(anchor.offsetLeft - 12, $sizes.offsetWidth - 260));
-  $vtip.style.left = left + 'px'; $vtip.style.setProperty('--arrow', (anchor.offsetLeft - left + anchor.offsetWidth / 2 - 6) + 'px');
-  $vtip.classList.add('on'); clearTimeout(tipTimer); tipTimer = setTimeout(() => $vtip.classList.remove('on'), 3000);
+function pickColor(n) {
+  if (!colorHasAny(n)) { showTip(`${n} закончился во всех размерах`, swatchOf(n), $colors, $ctip); return; }
+  state.color = n;
+  if (state.size && stockOf(n, state.size) === 0) {
+    const was = state.size; state.size = null;
+    showTip(`${was} в ${colorMeta(n)[3]} закончился — выбери другой размер`, $sizes.querySelector(`[data-size="${was}"]`), $sizes, $vtip);
+  }
+  syncPickers();
+}
+const tipTimers = new Map();
+function showTip(text, anchor, row = $sizes, tip = $vtip) {
+  const other = tip === $vtip ? $ctip : $vtip; other.classList.remove('on');   // one tooltip at a time
+  tip.textContent = text; const left = Math.max(0, Math.min(anchor.offsetLeft - 12, row.offsetWidth - 260));
+  tip.style.left = left + 'px'; tip.style.setProperty('--arrow', (anchor.offsetLeft - left + anchor.offsetWidth / 2 - 6) + 'px');
+  tip.classList.add('on'); clearTimeout(tipTimers.get(tip)); tipTimers.set(tip, setTimeout(() => tip.classList.remove('on'), 3000));
 }
 const ready = () => !!(state.size && state.color);
 const vkey = () => state.color + '|' + state.size;
@@ -585,7 +600,7 @@ function ctaLabel() {
 }
 function syncPickers() {
   [...$sizes.children].forEach(b => { b.classList.toggle('on', b.dataset.size === state.size); b.classList.toggle('na', !sizeAvail(b.dataset.size)); });
-  [...$colors.children].forEach(b => { b.classList.toggle('on', b.title === state.color); b.classList.toggle('na', !colorAvail(b.title)); b.disabled = !colorHasAny(b.title); });
+  [...$colors.children].forEach(b => { b.classList.toggle('on', b.title === state.color); b.classList.toggle('na', !colorAvail(b.title)); b.setAttribute('aria-disabled', !colorHasAny(b.title)); });
   const params = [state.size, state.color && state.color.toLowerCase()].filter(Boolean).join(', ');
   $('fprice').textContent = (state.scenario === 'salo' ? ITEM.salo : ITEM.price) + (params ? ' · ' + params : '');
   $('sku').textContent = 'TSHIRT-K' + (state.color ? '-' + colorMeta(state.color)[2] : '') + (state.size ? '-' + state.size : '');
