@@ -357,7 +357,7 @@
     <li>Скроллить и смотреть за кнопкой: она плавает, встаёт на место и снова всплывает с мини-превью</li>
     <li>Нажать «Выбрать размер и цвет», потом выбрать размер и цвет и положить в багаж</li>
     <li>Выбрать чёрный — часть размеров закончилась и перечёркнута. Тап по перечёркнутому ничего не делает: ничего не выбирается, не сбрасывается, подсказок нет. M нет ни в одном цвете</li>
-    <li>Выбрать синий и L — обычная кнопка «Добавить в багаж»; синий и XS — в кнопке вторая строка «Осталось 3 штуки». Добавлять дальше: 2 штуки → 1 штука → «Перейти в багаж / Больше нет в наличии»</li>
+    <li>Выбрать синий и L — обычная кнопка «Добавить в багаж»; синий и XS — в кнопке вторая строка «Осталось 3 штуки». Добавлять дальше: 2 штуки → 1 штука → после последней выбор сбрасывается, кнопка снова «Выбрать размер и цвет», а синий XS становится перечёркнутым</li>
     <li>После добавления кнопка остаётся прежней — можно положить ещё; в снекбаре «Посмотреть» ведёт в багаж</li>
     <li>Больше 10 шт. одного варианта положить нельзя: на синем L попробуй нажать «Добавить в багаж» ещё раз — снекбар ответит (7 фраз по кругу)</li>
     <li>Переключатель вверху: обычный покупатель, салокот, «Раскупили» (слово «Раскупили» на месте цены, без параметров и кнопки)</li>
@@ -494,6 +494,8 @@ const STOCK = {
   'Серый':  {XS:0, S:1, M:0, L:2,  XL:0},
 };
 const stockOf = (c, sz) => (STOCK[c] || {})[sz] || 0;
+/* what is still available for this person: stock minus what they already put in the bag */
+const leftOf = (c, sz) => stockOf(c, sz) - ((state.cart || {})[c + '|' + sz] || 0);
 /* Recommendations — names and prices from «Товарная таблица» (Google Sheets, sheet «Общая по товарам»).
    The T-shirt is this page's item, so it is not repeated. img: put the photo into assets/recs/ and set its path. */
 const RECS = [
@@ -570,9 +572,9 @@ SIZES.forEach(sz => { const b = document.createElement('button'); b.type = 'butt
 COLORS.forEach(([n, c]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'sw'; b.style.setProperty('--c', c); b.title = n;
   b.addEventListener('click', () => pickColor(n)); $colors.appendChild(b); });
 const colorMeta = n => COLORS.find(c => c[0] === n);
-const sizeAvail = sz => state.color ? stockOf(state.color, sz) > 0 : COLORS.some(([c]) => stockOf(c, sz) > 0);
-const colorHasAny = c => SIZES.some(sz => stockOf(c, sz) > 0);
-const colorAvail = c => state.size ? stockOf(c, state.size) > 0 : colorHasAny(c);
+const sizeAvail = sz => state.color ? leftOf(state.color, sz) > 0 : COLORS.some(([c]) => leftOf(c, sz) > 0);
+const colorHasAny = c => SIZES.some(sz => leftOf(c, sz) > 0);
+const colorAvail = c => state.size ? leftOf(c, state.size) > 0 : colorHasAny(c);
 const swatchOf = n => [...$colors.children].find(b => b.title === n);
 /* Size and colour behave the same way: a crossed-out option (not in stock with the other chosen
    parameter, or sold out everywhere) does nothing on tap — nothing is picked or dropped, no tooltip. */
@@ -584,17 +586,15 @@ const total = () => Object.values(state.cart).reduce((a, b) => a + b, 0);
 
 /* few left (≤ 3) — shown as the second line of the button (doubledecker, PDP → «Осталось мало»), not as a badge by the price */
 const LOW_STOCK = 3;
-/* what is left for this person: stock minus what they already put in the bag.
-   All of it in the bag → «Перейти в багаж / Больше нет в наличии», the tap opens the bag.
-   The variant is not crossed out in the pickers: it is not sold out, it is in their bag. */
-const leftNow = () => stockOf(state.color, state.size) - (state.cart[vkey()] || 0);
+/* the counter goes down with every add (3 → 2 → 1). When the last one goes to the bag, the choice is reset:
+   nothing selected, the button says «Выбрать размер и цвет», and this variant is crossed out from now on. */
+const leftNow = () => leftOf(state.color, state.size);
 const plural = (n, one, few, many) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many; };
 function ctaLabel() {
   if (!state.size && !state.color) return 'Выбрать размер и цвет';
   if (!state.size) return 'Выбрать размер';
   if (!state.color) return 'Выбрать цвет';
   const left = leftNow();
-  if (left <= 0) return '<span class="dd"><span>Перейти в багаж</span><small>Больше нет в наличии</small></span>';
   if (left <= LOW_STOCK) return `<span class="dd"><span>В багаж</span><small>${left === 1 ? 'Осталась' : 'Осталось'} ${left} ${plural(left, 'штука', 'штуки', 'штук')}</small></span>`;
   return 'Добавить в багаж';
 }
@@ -806,11 +806,12 @@ let limitTaps = 0;
 function onCta(btn) {
   if (state.busy) return;
   if (!ready()) return nudge();
-  if (leftNow() <= 0) return openCart();
   if ((state.cart[vkey()] || 0) >= MAX_PER_VARIANT) { showSnack(LIMIT_JOKES[limitTaps++ % LIMIT_JOKES.length], false, false); return; }
   const from = dRect(btn);
   state.busy = true; syncCta();
-  setTimeout(() => { state.busy = false; state.cart[vkey()] = (state.cart[vkey()] || 0) + 1; syncCta(); flyToBag(from); }, 380);
+  setTimeout(() => { state.busy = false; state.cart[vkey()] = (state.cart[vkey()] || 0) + 1;
+    if (leftNow() <= 0) { state.size = null; state.color = null; syncPickers(); } else syncCta();
+    flyToBag(from); }, 380);
 }
 /* tap on the grey button: scroll to pickers, shake the empty groups, show hints */
 function nudge() {
