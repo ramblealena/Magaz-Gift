@@ -8,7 +8,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Onest:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/product-card.css">
 <style>
   /* Tokens — shared with Magaz-Gift */
   :root{
@@ -29,7 +28,7 @@
     --ok:#46be5f;
     --ease:cubic-bezier(.22,.8,.24,1);
     --head-h:44px;
-    /* Brand titles. In the Figma mockups the price, the desktop product name and «Популярный мерч» use Stapel.
+    /* Brand titles. In the Figma mockups the price, the desktop product name and «Популярный шмот» use Stapel.
        Stapel is a paid corporate font: its files cannot go into this public repo, so the prototype uses Onest instead. */
     --brand:"Onest",sans-serif;
   }
@@ -119,6 +118,8 @@
   .btn:active{transform:scale(.98)}
   /* nothing chosen yet: the button stays active and looks the same — «Выбрать …», a tap leads to the params */
   .btn.done{background:var(--comp2)}
+  .btn .dd{display:flex;flex-direction:column;align-items:center;line-height:1.15}
+  .btn .dd small{font-size:13px;line-height:16px;font-weight:500;opacity:.9}
   .sq{flex:none;width:48px;height:48px;border-radius:16px;background:var(--comp2);display:grid;place-items:center}
   .spinner{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.3);border-top-color:var(--text);animation:spin .8s linear infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -148,9 +149,6 @@
   .sw.na::before{content:"";position:absolute;z-index:1;left:4px;top:42px;width:54px;height:1px;background:var(--muted);transform-origin:0 0;transform:rotate(-50deg)}
   .is-desktop .sw.na::before{left:4.55px;top:47.73px;width:61.36px}
   .sizes-wrap{position:relative}
-  .tip{position:absolute;left:0;bottom:calc(100% + 8px);z-index:5;max-width:280px;padding:8px 12px;border-radius:12px;background:#0c73fe;color:var(--text);font-size:13px;line-height:17px;font-weight:600;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .25s var(--ease)}
-  .tip.on{opacity:1;transform:none}
-  .tip::after{content:"";position:absolute;left:var(--arrow,20px);top:100%;border:6px solid transparent;border-top-color:#0c73fe}
   /* salokot price */
   .salo-row{display:flex;align-items:center;gap:8px;margin-top:20px}
   .old{font-size:19px;line-height:25px;font-weight:600;color:var(--muted);text-decoration:line-through}   /* Title 4 Semi (Brand Mob) */
@@ -172,11 +170,6 @@
   .share-menu button{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 12px;border-radius:8px;color:var(--text);font-size:15px;line-height:19px;text-align:left;transition:background .15s}
   .share-menu button:hover,.share-menu button:focus-visible{background:#5a5c5f;outline:none}
   .share-menu svg{flex:none;width:24px;height:24px;color:var(--muted)}
-  /* copy SKU: Tooltip --Current (UI Kit) above the copy button, «Скопировали» */
-  .article{position:relative}
-  .copy-tip{position:absolute;right:-32px;bottom:calc(100% + 4px);z-index:5;white-space:nowrap;padding:8px 12px;border-radius:8px;background:#5a5c5f;color:#fff;font-size:13px;line-height:17px;font-weight:600;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .25s var(--ease)}
-  .copy-tip.on{opacity:1;transform:none}
-  .copy-tip::after{content:"";position:absolute;right:40px;top:100%;border:4px solid transparent;border-top-color:#5a5c5f;border-bottom:0}
   .infos{display:flex;flex-direction:column;gap:8px}
   .info{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
   .info-h{display:flex;align-items:center;gap:8px;font-size:15px;line-height:19px;font-weight:700;color:var(--text)}   /* Body 2 Bold */
@@ -187,9 +180,17 @@
   .recs{padding:16px 0 48px}
   .recs-h{display:flex;align-items:center;justify-content:space-between;padding:0 16px;margin-bottom:16px}
   .recs-h h2{font-family:var(--brand);font-size:26px;line-height:29px;font-weight:800}
-  /* cards and grid: ../shared/product-card.css */
-  .rec-list{padding:0 16px}
+  /* mobile: all items visible, 2-column grid (not a carousel) */
+  .rec-list{display:grid;grid-template-columns:repeat(2,1fr);gap:24px 12px;padding:0 16px}
+  .rec{min-width:0}
   .home-wrap{padding:16px 16px 0;display:flex}
+  .rec .rimg{aspect-ratio:165/224;border-radius:16px;overflow:hidden;background:var(--card)}
+  .rec .rimg img{width:100%;height:100%;object-fit:cover}
+  .rec .rimg.empty{display:grid;place-items:center;background:var(--card)}
+  .rec .rimg.empty span{font-size:13px;color:rgba(255,255,255,.35)}
+  .rec{display:flex;flex-direction:column;gap:12px}
+  .rec-n{color:var(--text);font-size:15px;line-height:19px;font-weight:600}   /* Body 2 Semi */
+  .rec-p{margin-top:-8px;font-size:15px;line-height:19px;font-weight:600;color:var(--muted)}   /* Price S, text/secondary */
 
   .footer{padding:40px 16px 120px;display:flex;flex-direction:column;align-items:center;gap:14px;font-size:13px;color:var(--muted);border-top:1px solid rgba(255,255,255,.06)}
   .footer a{color:var(--text);text-decoration:none}
@@ -262,7 +263,12 @@
   .is-desktop .recs{max-width:1280px;margin:0 auto;padding:0 40px 96px}
   .is-desktop .recs-h{padding:0}
   .is-desktop .recs-h h2{font-size:34px;line-height:37px}
-  .is-desktop .rec-list{padding:0}
+  .is-desktop .rec-list{display:grid;grid-template-columns:repeat(4,1fr);gap:24px 16px;padding:0;overflow:visible}
+  .is-desktop .rec{width:auto}
+    .is-desktop .rec .rimg{aspect-ratio:288/384}
+  .is-desktop .rec{gap:8px}
+  .is-desktop .rec-n{font-size:17px;line-height:22px}            /* Body 1 Semi */
+  .is-desktop .rec-p{margin-top:0;font-size:19px;line-height:25px;font-weight:700}   /* Price M */
   .is-desktop .footer{flex-direction:row;justify-content:space-between;max-width:1280px;margin:0 auto;padding:40px;border:0}
   .is-desktop .footer .links{flex-direction:row;gap:32px}
 
@@ -342,7 +348,8 @@
     <li>Тап по фото — просмотр, двойной клик/тап или щипок — зум, свайп вниз — закрыть</li>
     <li>Скроллить и смотреть за кнопкой: она плавает, встаёт на место и снова всплывает с мини-превью</li>
     <li>Нажать «Выбрать размер и цвет», потом выбрать размер и цвет и положить в багаж</li>
-    <li>Выбрать чёрный — часть размеров закончилась. Выбрать M в синем… нет, M нет нигде; выбрать L, потом белый — размер сбросится с подсказкой; выбрать белый, потом L — сбросится цвет; M — подсказка «Этот размер раскупили»</li>
+    <li>Выбрать чёрный — часть размеров закончилась и перечёркнута. Тап по перечёркнутому ничего не делает: ничего не выбирается, не сбрасывается, подсказок нет. M нет ни в одном цвете</li>
+    <li>Выбрать синий и L — обычная кнопка «Добавить в багаж»; синий и XS — в кнопке вторая строка «Осталось 3 штуки»</li>
     <li>После добавления кнопка остаётся прежней — можно положить ещё; в снекбаре «Посмотреть» ведёт в багаж</li>
     <li>Больше 10 шт. одного варианта положить нельзя: попробуй нажать «Добавить в багаж» ещё раз — снекбар ответит (7 фраз по кругу)</li>
     <li>Переключатель вверху: обычный покупатель, салокот, «Раскупили» (слово «Раскупили» на месте цены, без параметров и кнопки)</li>
@@ -350,13 +357,13 @@
   <button class="reset" type="button" id="reset">Сбросить</button>
 </div>
 
-<div class="fontnote"><b>Про шрифт.</b> В макетах цена, название товара на десктопе и «Популярный мерч» набраны Stapel. В прототипе вместо него Onest: Stapel — платный корпоративный шрифт, и его файлы нельзя класть в публичный репозиторий. <button type="button" id="fontOk">Понятно</button></div>
+<div class="fontnote"><b>Про шрифт.</b> В макетах цена, название товара на десктопе и «Популярный шмот» набраны Stapel. В прототипе вместо него Onest: Stapel — платный корпоративный шрифт, и его файлы нельзя класть в публичный репозиторий. <button type="button" id="fontOk">Понятно</button></div>
 
 <div class="stage">
  <div class="device" id="device">
   <div class="app" id="app">
     <header class="topbar"><div class="topbar-in">
-      <button class="logo" id="logo" type="button" aria-label="На главную" style="text-align:left">
+      <div class="logo">
         <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
           <rect x="1" y="3" width="26" height="22" rx="7" fill="#fff"/>
           <ellipse cx="14" cy="14" rx="6.2" ry="7.6" fill="#111213"/>
@@ -364,7 +371,7 @@
           <path d="M11.6 15.6c.3 1.3 1.2 2.1 2.4 2.3" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>
         </svg>
         <div class="logo-text">магазин мерча<br>авиасейлс</div>
-      </button>
+      </div>
       <div class="top-actions">
         <div class="bag" id="bag">
           <svg width="100%" height="100%" viewBox="0 0 24 24" aria-hidden="true">
@@ -395,7 +402,7 @@
       <div id="infoBlock">
         <div>
           <h1 class="name">Унисекс сорочка горловая хлопок бумага короткое лево длинное право не брак</h1>
-          <div class="price-row"><span class="price">8 490 ₽</span><span class="price sold-word">Раскупили</span><span class="stock" id="stock" hidden></span></div>
+          <div class="price-row"><span class="price">8 490 ₽</span><span class="price sold-word">Раскупили</span></div>
           <div class="salo">
             <div class="salo-row"><span class="price flag">7 490 ₽</span><span class="old">8 490 ₽</span></div>
           </div>
@@ -403,13 +410,13 @@
         <div class="pickers" id="pickers" style="display:flex;flex-direction:column;gap:20px">
           <div class="group" id="gSize">
             <div class="glabel">Размер</div>
-            <div class="sizes-wrap"><div class="tip" id="tip"></div><div class="sizes" id="sizes"></div></div>
+            <div class="sizes-wrap"><div class="sizes" id="sizes"></div></div>
             <button class="guide" type="button">Как не прогадать с размером
               <svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
           <div class="group" id="gColor">
             <div class="glabel">Цвет</div>
-            <div class="sizes-wrap"><div class="tip" id="ctip"></div><div class="colors" id="colors"></div></div>
+            <div class="sizes-wrap"><div class="colors" id="colors"></div></div>
           </div>
         </div>
         <div class="cta-row" id="ctaSlot"></div>
@@ -423,14 +430,14 @@
         <div class="docs-art">
           <div class="docs" id="docs"><button class="docs-h" type="button" id="docsH" aria-expanded="false"><span>Документы о соответствии</span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="#8A8F94" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <div class="docs-b"><div><p>Декларация о соответствии ЕАЭС N RU Д-RU.РА01.В.12345/26</p><a href="https://pub.fsa.gov.ru/" target="_blank" rel="noopener">Запись в реестре Росаккредитации <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5.5 10.5 10.5 5.5M6.5 5.5h4v4" stroke="#1781f3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></div>
-          <div class="article">Артикул <b id="sku">TSHIRT-K</b><button type="button" id="copySku" aria-label="Скопировать артикул"><span class="copy-tip" id="copyTip" role="status">Скопировали</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="8.5" height="8.5" rx="2" stroke="#8A8F94" stroke-width="1.5"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H10" stroke="#8A8F94" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
+          <div class="article">Артикул <b id="sku">TSHIRT-K</b><button type="button" id="copySku" aria-label="Скопировать артикул"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="8.5" height="8.5" rx="2" stroke="#8A8F94" stroke-width="1.5"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H10" stroke="#8A8F94" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
         </div>
       </div>
     </div>
 
     <section class="recs" id="recs">
-      <div class="recs-h"><h2>Популярный мерч</h2></div>
-      <ul class="pgrid rec-list" id="recList"></ul>
+      <div class="recs-h"><h2>Популярный шмот</h2></div>
+      <div class="rec-list" id="recList"></div>
       <div class="home-wrap mobile-only"><button class="btn" type="button" id="toHome">На главную</button></div>
     </section>
 
@@ -460,12 +467,11 @@
     <button class="lb-arr lb-prev" type="button" id="lbPrev" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="lb-arr lb-next" type="button" id="lbNext" aria-label="Вперёд"><svg width="20" height="20" viewBox="0 0 20 20"><path d="m7.5 4 6 6-6 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="lb-thumbs" id="lbThumbs"></div>
-    <div class="lb-tip" id="lbTip"></div>
+    
   </div>
  </div>
 </div>
 
-<script src="../shared/product-card.js"></script>
 <script>
 /* ================= Data ================= */
 const PHOTOS = Array.from({length: 9}, (_, i) => `assets/p${i}.jpg`);
@@ -478,17 +484,18 @@ const STOCK = {
   'Белый':  {XS:1, S:2, M:0, L:0,  XL:2},
   'Серый':  {XS:0, S:1, M:0, L:2,  XL:0},
 };
-/* Opened from the home page: ?item=1…6 sets the name and prices (photos stay the demo ones), ?sc= sets the scenario.
-   ITEMS, rub() and productCard() come from ../shared/product-card.js */
-const QS = new URLSearchParams(location.search);
-const ITEM_I = ITEMS[+QS.get('item')] ? +QS.get('item') : 0;
-const ITEM = {price: rub(ITEMS[ITEM_I].price), salo: rub(ITEMS[ITEM_I].salo)};
-if (ITEM_I) {
-  document.querySelectorAll('.name,.fname').forEach(e => { e.textContent = ITEMS[ITEM_I].name; });
-  document.querySelector('.price-row .price').textContent = ITEM.price;
-  document.querySelector('.salo-row .flag').textContent = ITEM.salo; document.querySelector('.salo-row .old').textContent = ITEM.price;
-}
 const stockOf = (c, sz) => (STOCK[c] || {})[sz] || 0;
+/* Recommendations — names and prices from «Товарная таблица» (Google Sheets, sheet «Общая по товарам»).
+   The T-shirt is this page's item, so it is not repeated. img: put the photo into assets/recs/ and set its path. */
+const RECS = [
+  {name: 'Накидка на туловище с карманом для головы хит Авиа продажи', price: '10 490 ₽', img: null}, // Худи с капюшоном с карманами
+  {name: 'Одежда карман на ноги тепло ходить летать Авиа продажи', price: '10 990 ₽', img: null},     // Штаны с карманами
+  {name: 'Мешок на тело без рук в кармане на молнии Авиа продажи', price: '10 990 ₽', img: null},      // Жилетка с карманами
+  {name: 'Мешок с карманами тканевый компактный Авиа продажи', price: '7 490 ₽', img: null},           // Сумка с карманами
+  {name: 'Чехлы для ступней тканевые гламур карманные пятки Авиа продажи', price: '2 590 ₽', img: null}, // Набор из 2 пар носков
+  {name: 'Ткань попная прикрыть унисекс срам карманом хлопчатая бумага 100% Авиа продажи', price: '3 490 ₽', img: null}, // Набор из 2 шт. трусов
+];
+
 /* Motion — reused from Magaz-Gift (gift card appearance) */
 const DURATION = 600, HIDE_DURATION = 300;
 const FLY_DURATION = 1400;   // fly-to-bag, slowed down
@@ -547,7 +554,7 @@ $gal.addEventListener('scroll', () => {
 renderDots(0);
 
 /* ================= Variants: size × colour with their own stock ================= */
-const $sizes = $('sizes'), $colors = $('colors'), $vtip = $('tip'), $ctip = $('ctip');
+const $sizes = $('sizes'), $colors = $('colors');
 const $dock = $('dock'), $fbar = $('fbar'), $slot = $('ctaSlot');
 SIZES.forEach(sz => { const b = document.createElement('button'); b.type = 'button'; b.className = 'size'; b.textContent = sz; b.dataset.size = sz;
   b.addEventListener('click', () => pickSize(sz)); $sizes.appendChild(b); });
@@ -557,57 +564,32 @@ const colorMeta = n => COLORS.find(c => c[0] === n);
 const sizeAvail = sz => state.color ? stockOf(state.color, sz) > 0 : COLORS.some(([c]) => stockOf(c, sz) > 0);
 const colorHasAny = c => SIZES.some(sz => stockOf(c, sz) > 0);
 const colorAvail = c => state.size ? stockOf(c, state.size) > 0 : colorHasAny(c);
-/* tooltip texts — same as in the Figma mockups (страница товара → «Частично раскупили» → Тултипы) */
-const TIPS = {variant: 'Такой вариант закончился', sizeSold: 'Этот размер раскупили', colorSold: 'Этот цвет раскупили'};
-const sizeHasAny = sz => COLORS.some(([c]) => stockOf(c, sz) > 0);
 const swatchOf = n => [...$colors.children].find(b => b.title === n);
-/* Size and colour behave the same way:
-   - the option is sold out in every size/colour → nothing is picked, a tooltip says so;
-   - the option exists, but not with the other chosen parameter → pick it, drop the other one, tooltip explains. */
-function pickSize(sz) {
-  const btn = $sizes.querySelector(`[data-size="${sz}"]`);
-  if (!sizeHasAny(sz)) { showTip(TIPS.sizeSold, btn, $sizes, $vtip); return; }
-  state.size = sz;
-  if (state.color && stockOf(state.color, sz) === 0) {
-    const was = state.color; state.color = null;
-    showTip(TIPS.variant, swatchOf(was), $colors, $ctip);
-  }
-  syncPickers();
-}
-function pickColor(n) {
-  if (!colorHasAny(n)) { showTip(TIPS.colorSold, swatchOf(n), $colors, $ctip); return; }
-  state.color = n;
-  if (state.size && stockOf(n, state.size) === 0) {
-    const was = state.size; state.size = null;
-    showTip(TIPS.variant, $sizes.querySelector(`[data-size="${was}"]`), $sizes, $vtip);
-  }
-  syncPickers();
-}
-const tipTimers = new Map();
-function showTip(text, anchor, row = $sizes, tip = $vtip) {
-  const other = tip === $vtip ? $ctip : $vtip; other.classList.remove('on');   // one tooltip at a time
-  tip.textContent = text; const left = Math.max(0, Math.min(anchor.offsetLeft - 12, row.offsetWidth - 260));
-  tip.style.left = left + 'px'; tip.style.setProperty('--arrow', (anchor.offsetLeft - left + anchor.offsetWidth / 2 - 6) + 'px');
-  tip.classList.add('on'); clearTimeout(tipTimers.get(tip)); tipTimers.set(tip, setTimeout(() => tip.classList.remove('on'), 3000));
-}
+/* Size and colour behave the same way: a crossed-out option (not in stock with the other chosen
+   parameter, or sold out everywhere) does nothing on tap — nothing is picked or dropped, no tooltip. */
+function pickSize(sz) { if (!sizeAvail(sz)) return; state.size = sz; syncPickers(); }
+function pickColor(n) { if (!colorAvail(n)) return; state.color = n; syncPickers(); }
 const ready = () => !!(state.size && state.color);
 const vkey = () => state.color + '|' + state.size;
 const total = () => Object.values(state.cart).reduce((a, b) => a + b, 0);
 
+/* few left (≤ 3) — shown as the second line of the button (doubledecker, PDP → «Осталось мало»), not as a badge by the price */
+const LOW_STOCK = 3;
+const plural = (n, one, few, many) => { const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? one : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? few : many; };
 function ctaLabel() {
   if (!state.size && !state.color) return 'Выбрать размер и цвет';
   if (!state.size) return 'Выбрать размер';
   if (!state.color) return 'Выбрать цвет';
+  const left = stockOf(state.color, state.size);
+  if (left <= LOW_STOCK) return `<span class="dd"><span>В багаж</span><small>Осталось ${left} ${plural(left, 'штука', 'штуки', 'штук')}</small></span>`;
   return 'Добавить в багаж';
 }
 function syncPickers() {
-  [...$sizes.children].forEach(b => { b.classList.toggle('on', b.dataset.size === state.size); b.classList.toggle('na', !sizeAvail(b.dataset.size)); });
-  [...$colors.children].forEach(b => { b.classList.toggle('on', b.title === state.color); b.classList.toggle('na', !colorAvail(b.title)); b.setAttribute('aria-disabled', !colorHasAny(b.title)); });
+  [...$sizes.children].forEach(b => { b.classList.toggle('on', b.dataset.size === state.size); b.classList.toggle('na', !sizeAvail(b.dataset.size)); b.setAttribute('aria-disabled', !sizeAvail(b.dataset.size)); });
+  [...$colors.children].forEach(b => { b.classList.toggle('on', b.title === state.color); b.classList.toggle('na', !colorAvail(b.title)); b.setAttribute('aria-disabled', !colorAvail(b.title)); });
   const params = [state.size, state.color && state.color.toLowerCase()].filter(Boolean).join(', ');
-  $('fprice').textContent = (state.scenario === 'salo' ? ITEM.salo : ITEM.price) + (params ? ' · ' + params : '');
+  $('fprice').textContent = (state.scenario === 'salo' ? '7 490 ₽' : '8 490 ₽') + (params ? ' · ' + params : '');
   $('sku').textContent = 'TSHIRT-K' + (state.color ? '-' + colorMeta(state.color)[2] : '') + (state.size ? '-' + state.size : '');
-  const left = ready() ? stockOf(state.color, state.size) : 0, $st = $('stock');
-  $st.hidden = !(ready() && left <= 3); $st.textContent = `Осталось ${left} шт`;
   if (state.size) $('gSize').classList.remove('need');
   if (state.color) $('gColor').classList.remove('need');
   syncCta();
@@ -622,12 +604,10 @@ function syncCta() {
   fb.innerHTML = state.busy ? '<span class="spinner"></span>' : !ready() ? 'Выбрать' : 'В багаж';
 }
 
-/* «Популярный мерч»: the same card as on the home page, every item except the open one */
-const role = () => state.scenario === 'salo' || (state.scenario === 'sold' && QS.get('who') === 'salo') ? 'salo' : 'regular';
-function renderRecs() {
-  const ctx = {mode: isDesk() ? 'desktop' : 'mobile', who: role(), stock: QS.get('stock') === 'some' ? 'some' : 'all'};
-  $('recList').replaceChildren(...ITEMS.map((_, i) => i).filter(i => i !== ITEM_I).map(i => { const li = document.createElement('li'); li.appendChild(productCard(i, ctx)); return li; }));
-}
+/* recs */
+RECS.forEach(({name, price, img}) => { const r = document.createElement('div'); r.className = 'rec';
+  r.innerHTML = `<div class="rimg${img ? '' : ' empty'}">${img ? `<img src="${img}" alt="">` : '<span>Фото скоро</span>'}</div><div class="rec-n"></div><div class="rec-p"></div>`;
+  r.querySelector('.rec-n').textContent = name; r.querySelector('.rec-p').textContent = price; $('recList').appendChild(r); });
 
 /* ================= Desktop gallery ================= */
 const $dgal = $('dgal');
@@ -685,7 +665,7 @@ function setMode(mode) {
   if (mode === 'desktop') { $col.appendChild($info); $body.style.display = 'none'; renderDesk(); }
   else { $body.appendChild($info); $body.style.display = ''; }
   $info.style.cssText = 'display:flex;flex-direction:column;gap:24px';
-  closeLb(true); applyZoom(); renderRecs();
+  closeLb(true); applyZoom();
   requestAnimationFrame(() => { updateStick(); onScroll(true); });
 }
 document.querySelectorAll('#switch button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
@@ -697,7 +677,7 @@ function setScenario(sc) {
   document.body.classList.toggle('is-salo', sc === 'salo');
   document.body.classList.toggle('is-sold', sc === 'sold');
   document.querySelectorAll('#scenario button').forEach(b => b.classList.toggle('on', b.dataset.sc === sc));
-  syncPickers(); renderRecs(); requestAnimationFrame(() => { updateStick(); onScroll(true); });
+  syncPickers(); requestAnimationFrame(() => { updateStick(); onScroll(true); });
 }
 document.querySelectorAll('#scenario button').forEach(b => b.addEventListener('click', () => setScenario(b.dataset.sc)));
 
@@ -791,21 +771,11 @@ document.addEventListener('click', e => { if ($shareMenu.classList.contains('on'
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShare(); });
 $('fbarBtn').addEventListener('click', e => { if (!ready()) return nudge(); onCta(e.currentTarget); });
 $('docsH').addEventListener('click', () => { const d = $('docs'); d.classList.toggle('open'); $('docsH').setAttribute('aria-expanded', d.classList.contains('open')); });
-$('copySku').addEventListener('click', () => { try { navigator.clipboard.writeText($('sku').textContent).catch(() => {}); } catch (e) {} showCopyTip(); });
-let copyTipTimer;
-function showCopyTip() {
-  const t = $('copyTip'); t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
-  clearTimeout(copyTipTimer); copyTipTimer = setTimeout(() => t.classList.remove('on'), 2000);
-}
+$('copySku').addEventListener('click', () => { try { navigator.clipboard.writeText($('sku').textContent).catch(() => {}); } catch (e) {} });
 const CART = location.hostname.endsWith('github.io') || location.protocol === 'file:' ? '../' : null; // cart prototype (Magaz-Gift) lives one level up
 const openCart = () => CART ? (location.href = CART) : showSnack('Тут откроется багаж', false);
 $('snackGo').addEventListener('click', openCart);
-/* home page prototype lives next door; keep the mode and the scenario */
-const goHome = () => { const p = new URLSearchParams({mode: isDesk() ? 'desktop' : 'mobile',
-  who: role(), stock: QS.get('stock') === 'some' ? 'some' : 'all'});
-  location.href = '../home/index.html?' + p; };
-$('toHome').addEventListener('click', goHome);
-$('logo').addEventListener('click', goHome);
+$('toHome').addEventListener('click', () => showSnack('Тут откроется главная', false));
 $('fontOk').addEventListener('click', () => document.querySelector('.fontnote').classList.add('gone'));
 
 /* No more than 10 of one variant (colour + size) in the bag. Each extra tap on this page shows
@@ -915,7 +885,7 @@ function dragScroll(el) {
 dragScroll($gal);
 
 /* ================= Lightbox: swipe, pinch / double-tap zoom, pan, swipe-down to close ================= */
-const $lb = $('lb'), $track = $('lbTrack'), $lbBg = $('lbBg'), $lbTop = $('lbTop'), $tip = $('lbTip');
+const $lb = $('lb'), $track = $('lbTrack'), $lbBg = $('lbBg'), $lbTop = $('lbTop');
 PHOTOS.forEach((src, i) => { const s = document.createElement('div'); s.className = 'lb-slide'; s.innerHTML = `<img src="${src}" alt="" draggable="false">`; $track.appendChild(s);
   const t = document.createElement('button'); t.type = 'button'; t.innerHTML = `<img src="${src}" alt="">`; t.addEventListener('click', () => go(i)); $('lbThumbs').appendChild(t); });
 let lbI = 0, Z = {s: 1, x: 0, y: 0};
@@ -940,8 +910,6 @@ function openLb(i, srcEl) {
   slides().forEach(s => { s.firstElementChild.style.transform = ''; });
   lbI = i; Z = {s: 1, x: 0, y: 0};
   $lb.classList.add('open'); document.body.classList.add('lb-open'); go(i, false); applyZ();
-  $tip.textContent = isDesk() ? 'Клик — увеличить, ← → — листать, Esc — закрыть' : 'Двойной тап или щипок — зум · свайп вниз — закрыть';
-  $tip.style.opacity = 1; setTimeout(() => $tip.style.opacity = 0, 2600);
   // open from the tapped photo
   const img = curImg(); const r0 = srcEl ? dRect(srcEl) : null;
   requestAnimationFrame(() => {
@@ -1053,7 +1021,7 @@ $('reset').addEventListener('click', () => {
 });
 
 /* ================= Init ================= */
-setScenario(['salo', 'sold'].includes(QS.get('sc')) ? QS.get('sc') : 'regular');
+setScenario('regular');
 setMode(new URLSearchParams(location.search).get('mode') === 'desktop' ? 'desktop' : 'mobile');
 </script>
 </body>
