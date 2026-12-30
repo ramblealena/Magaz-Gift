@@ -170,6 +170,11 @@
   .share-menu button{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 12px;border-radius:8px;color:var(--text);font-size:15px;line-height:19px;text-align:left;transition:background .15s}
   .share-menu button:hover,.share-menu button:focus-visible{background:#5a5c5f;outline:none}
   .share-menu svg{flex:none;width:24px;height:24px;color:var(--muted)}
+  /* copy SKU: Tooltip --Current (UI Kit) above the copy button, «Скопировали» */
+  .article{position:relative}
+  .copy-tip{position:absolute;right:-32px;bottom:calc(100% + 4px);z-index:5;white-space:nowrap;padding:8px 12px;border-radius:8px;background:#5a5c5f;color:#fff;font-size:13px;line-height:17px;font-weight:600;pointer-events:none;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .25s var(--ease)}
+  .copy-tip.on{opacity:1;transform:none}
+  .copy-tip::after{content:"";position:absolute;right:40px;top:100%;border:4px solid transparent;border-top-color:#5a5c5f;border-bottom:0}
   .infos{display:flex;flex-direction:column;gap:8px}
   .info{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
   .info-h{display:flex;align-items:center;gap:8px;font-size:15px;line-height:19px;font-weight:700;color:var(--text)}   /* Body 2 Bold */
@@ -430,7 +435,7 @@
         <div class="docs-art">
           <div class="docs" id="docs"><button class="docs-h" type="button" id="docsH" aria-expanded="false"><span>Документы о соответствии</span><svg class="chev" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="#8A8F94" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             <div class="docs-b"><div><p>Декларация о соответствии ЕАЭС N RU Д-RU.РА01.В.12345/26</p><a href="https://pub.fsa.gov.ru/" target="_blank" rel="noopener">Запись в реестре Росаккредитации <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M5.5 10.5 10.5 5.5M6.5 5.5h4v4" stroke="#1781f3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div></div></div>
-          <div class="article">Артикул <b id="sku">TSHIRT-K</b><button type="button" id="copySku" aria-label="Скопировать артикул"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="8.5" height="8.5" rx="2" stroke="#8A8F94" stroke-width="1.5"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H10" stroke="#8A8F94" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
+          <div class="article">Артикул <b id="sku">TSHIRT-K</b><button type="button" id="copySku" aria-label="Скопировать артикул"><span class="copy-tip" id="copyTip" role="status">Скопировали</span><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="5" y="5" width="8.5" height="8.5" rx="2" stroke="#8A8F94" stroke-width="1.5"/><path d="M3 10.5V4a1.5 1.5 0 0 1 1.5-1.5H10" stroke="#8A8F94" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
         </div>
       </div>
     </div>
@@ -467,6 +472,7 @@
     <button class="lb-arr lb-prev" type="button" id="lbPrev" aria-label="Назад"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M12.5 4 6.5 10l6 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button class="lb-arr lb-next" type="button" id="lbNext" aria-label="Вперёд"><svg width="20" height="20" viewBox="0 0 20 20"><path d="m7.5 4 6 6-6 6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="lb-thumbs" id="lbThumbs"></div>
+    <div class="lb-tip" id="lbTip"></div>
     
   </div>
  </div>
@@ -771,7 +777,12 @@ document.addEventListener('click', e => { if ($shareMenu.classList.contains('on'
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeShare(); });
 $('fbarBtn').addEventListener('click', e => { if (!ready()) return nudge(); onCta(e.currentTarget); });
 $('docsH').addEventListener('click', () => { const d = $('docs'); d.classList.toggle('open'); $('docsH').setAttribute('aria-expanded', d.classList.contains('open')); });
-$('copySku').addEventListener('click', () => { try { navigator.clipboard.writeText($('sku').textContent).catch(() => {}); } catch (e) {} });
+$('copySku').addEventListener('click', () => { try { navigator.clipboard.writeText($('sku').textContent).catch(() => {}); } catch (e) {} showCopyTip(); });
+let copyTipTimer;
+function showCopyTip() {
+  const t = $('copyTip'); t.classList.remove('on'); void t.offsetWidth; t.classList.add('on');
+  clearTimeout(copyTipTimer); copyTipTimer = setTimeout(() => t.classList.remove('on'), 2000);
+}
 const CART = location.hostname.endsWith('github.io') || location.protocol === 'file:' ? '../' : null; // cart prototype (Magaz-Gift) lives one level up
 const openCart = () => CART ? (location.href = CART) : showSnack('Тут откроется багаж', false);
 $('snackGo').addEventListener('click', openCart);
@@ -885,7 +896,7 @@ function dragScroll(el) {
 dragScroll($gal);
 
 /* ================= Lightbox: swipe, pinch / double-tap zoom, pan, swipe-down to close ================= */
-const $lb = $('lb'), $track = $('lbTrack'), $lbBg = $('lbBg'), $lbTop = $('lbTop');
+const $lb = $('lb'), $track = $('lbTrack'), $lbBg = $('lbBg'), $lbTop = $('lbTop'), $tip = $('lbTip');
 PHOTOS.forEach((src, i) => { const s = document.createElement('div'); s.className = 'lb-slide'; s.innerHTML = `<img src="${src}" alt="" draggable="false">`; $track.appendChild(s);
   const t = document.createElement('button'); t.type = 'button'; t.innerHTML = `<img src="${src}" alt="">`; t.addEventListener('click', () => go(i)); $('lbThumbs').appendChild(t); });
 let lbI = 0, Z = {s: 1, x: 0, y: 0};
@@ -910,6 +921,8 @@ function openLb(i, srcEl) {
   slides().forEach(s => { s.firstElementChild.style.transform = ''; });
   lbI = i; Z = {s: 1, x: 0, y: 0};
   $lb.classList.add('open'); document.body.classList.add('lb-open'); go(i, false); applyZ();
+  $tip.textContent = isDesk() ? 'Клик — увеличить, ← → — листать, Esc — закрыть' : 'Двойной тап или щипок — зум · свайп вниз — закрыть';
+  $tip.style.opacity = 1; setTimeout(() => $tip.style.opacity = 0, 2600);
   // open from the tapped photo
   const img = curImg(); const r0 = srcEl ? dRect(srcEl) : null;
   requestAnimationFrame(() => {
