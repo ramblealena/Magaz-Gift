@@ -142,7 +142,10 @@
   .docs-b p{padding-top:8px;font-size:13px;line-height:19px;color:var(--muted)}   /* Body 3 Paragraph */
   .docs-b a{display:inline-flex;align-items:center;gap:4px;margin-top:8px;padding:2px 0;font-size:13px;line-height:17px;font-weight:600;color:var(--link);text-decoration:none}   /* Body 3 Semi, text/link */
   /* variant availability */
-  .size.na{color:#5a5c5f;border-color:#5a5c5f;background:none}   /* text/disabled; still clickable — shows a tooltip */
+  .size.na{color:#5a5c5f;border-color:#5a5c5f;background:none}   /* text/disabled */
+  /* crossed-out size or colour is not interactive: no pointer cursor, no hover/press state, no click */
+  .size.na,.sw.na{cursor:default;pointer-events:none}
+  .size.na:active,.sw.na:active{transform:none}
   .size.na::before{content:"";position:absolute;left:2px;top:44px;width:59.48px;height:1px;background:#5a5c5f;transform-origin:0 0;transform:rotate(-50deg)}
   .is-desktop .size.na::before{left:-1px;top:47px;width:67.88px;transform:rotate(-45deg)}
   .sw.na::after{opacity:.3}   /* Sold out: circle at 30% (Product / Color Swatch) */
@@ -591,8 +594,8 @@ function ctaLabel() {
   return 'Добавить в багаж';
 }
 function syncPickers() {
-  [...$sizes.children].forEach(b => { b.classList.toggle('on', b.dataset.size === state.size); b.classList.toggle('na', !sizeAvail(b.dataset.size)); b.setAttribute('aria-disabled', !sizeAvail(b.dataset.size)); });
-  [...$colors.children].forEach(b => { b.classList.toggle('on', b.title === state.color); b.classList.toggle('na', !colorAvail(b.title)); b.setAttribute('aria-disabled', !colorAvail(b.title)); });
+  [...$sizes.children].forEach(b => { b.classList.toggle('on', b.dataset.size === state.size); b.classList.toggle('na', !sizeAvail(b.dataset.size)); b.disabled = !sizeAvail(b.dataset.size); });
+  [...$colors.children].forEach(b => { b.classList.toggle('on', b.title === state.color); b.classList.toggle('na', !colorAvail(b.title)); b.disabled = !colorAvail(b.title); });
   const params = [state.size, state.color && state.color.toLowerCase()].filter(Boolean).join(', ');
   $('fprice').textContent = (state.scenario === 'salo' ? '7 490 ₽' : '8 490 ₽') + (params ? ' · ' + params : '');
   $('sku').textContent = 'TSHIRT-K' + (state.color ? '-' + colorMeta(state.color)[2] : '') + (state.size ? '-' + state.size : '');
